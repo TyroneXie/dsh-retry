@@ -1,37 +1,21 @@
 name: Publish to npm
 
-# npm Trusted Publishing via GitHub OIDC: no NODE_AUTH_TOKEN anywhere.
-# `permissions: id-token: write` is the lever — the npm registry verifies the
-# GitHub OIDC token against the trusted publisher configured on the package's
-# npm settings page and authorizes the publish.
-#
-# One-time npm-side setup (cannot be done from this repo):
-#   https://www.npmjs.com/package/dsh-rewind-plugin → settings → Trusted
-#   Publisher → Add:
-#     - Provider: GitHub Actions
-#     - Organization or user: SiriLee
-#     - Repository: dsh-rewind           (the GitHub repo, not the npm name)
-#     - Workflow filename: publish.yml   (file name only)
-#     - Environment: leave empty         (this workflow has no `environment`
-#       block, so the OIDC subject carries the ref; the verified combination)
-#     - Allowed actions: npm publish     (required since 2026-05-20)
-# From then on, push a `v<version>` tag (or run this workflow manually) and
-# the publish below runs with OIDC credentials only.
+# npm publish via a granular access token stored as the NPM_TOKEN secret.
+# Requires the NPM_TOKEN secret (a granular npm token with publish rights)
+# and 2FA-bypass enabled. Push a v<version> tag (or run manually) to publish;
+# an already-published version is skipped (idempotency guard below).
 #
 # Requires npm >= 11.5.1: Node 24 ships it natively (Node 22's npm 10.x
 # cannot self-upgrade reliably), so this job pins Node 24.
 
-# Publishing is disabled in this fork until npm Trusted Publishing is configured for dsh-retry-plugin.
-# Re-enable by removing the leading '#' below (or delete this file after configuring npm).
-# on:
-#   push:
-#     tags:
-#       - 'v*.*.*'
-#   workflow_dispatch:
+on:
+  push:
+    tags:
+      - 'v*.*.*'
+  workflow_dispatch:
 
 permissions:
   contents: write # auto-create the GitHub Release
-  id-token: write # OIDC trusted publishing
 
 concurrency:
   group: publish-${{ github.ref }}
@@ -122,7 +106,9 @@ jobs:
       # is passed explicitly so a pre-release never lands on `latest`.
       - name: Publish to npm via OIDC
         if: steps.check.outputs.already_published == 'false'
-        run: npm publish --provenance --access public --tag "${{ steps.dist.outputs.tag }}"
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: npm publish --access public --tag "${{ steps.dist.outputs.tag }}"
 
       - name: Create GitHub Release (if missing)
         if: github.ref_type == 'tag'
