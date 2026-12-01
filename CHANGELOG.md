@@ -15,7 +15,7 @@ All notable, user-visible changes, newest first. The entry format, the categorie
 - **每条用户消息两个快捷操作。** ⟳ 从此重试：一键回退到该消息并自动原样重发（图片一并回填）；✏ 编辑并重发：回退并把原文带回输入框，改完自己发送。
 - **发布为 dsh-retry。** 基于 SiriLee/dsh-rewind（MIT）改造，原插件继续由原作者维护。
 
-**Full Changelog**: https://github.com/TyroneXie/dsh-retry/commits/v1.0.0
+**Full Changelog**: https://github.com/TyroneXie/dsh-retry/compare/v0.26.0...v1.0.0
 
 ---
 
