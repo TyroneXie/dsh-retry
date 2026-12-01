@@ -1,7 +1,7 @@
 {
   "meta": {
-    "title": "对话回退",
-    "description": "把对话回退到更早的消息，可选一并还原工作区文件。",
+    "title": "消息重试",
+    "description": "每条用户消息一键「从此重试」或「编辑并重发」，图片一并还原；/rewind 可选还原工作区文件。",
     "detail": "docs/DETAIL.zh.md"
   }
 }

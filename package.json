@@ -44,10 +44,11 @@
     "cordis.patch.yml",
     "docs/DETAIL.md",
     "docs/DETAIL.zh.md",
-    "docs/preview.svg",
-    "docs/preview.zh.svg",
     "SECURITY.md",
     "locale/*.json",
+    "assets/screenshots/quick-actions.png",
+    "assets/screenshots/quick-actions-closeup.png",
+    "assets/screenshots/plugin-setting.png",
     "assets/icon.svg"
   ],
   "dsh": {

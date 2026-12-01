@@ -1,7 +1,7 @@
 {
   "meta": {
-    "title": "Conversation rewind",
-    "description": "Rewind to an earlier message, optionally restoring workspace files.",
+    "title": "Message retry",
+    "description": "One-click retry or edit-and-resend for any earlier user message, images restored; /rewind can also restore workspace files.",
     "detail": "docs/DETAIL.md"
   }
 }

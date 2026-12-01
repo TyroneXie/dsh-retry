@@ -60,8 +60,9 @@ describe('package layout', () => {
       'cordis.patch.yml',
       'docs/DETAIL.md',
       'docs/DETAIL.zh.md',
-      'docs/preview.svg',
-      'docs/preview.zh.svg',
+      'assets/screenshots/quick-actions.png',
+      'assets/screenshots/quick-actions-closeup.png',
+      'assets/screenshots/plugin-setting.png',
       'SECURITY.md',
       // Read by the harness as package resources, not only by the repository.
       'locale/*.json',

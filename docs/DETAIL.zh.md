@@ -1,1 +1,1 @@
-![回退到更早的消息，可选一并还原文件](preview.zh.svg)
+![⟳ 从此重试 · ✏ 编辑并重发](../assets/screenshots/quick-actions.png)

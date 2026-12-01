@@ -1,1 +1,1 @@
-![Rewind to an earlier message, with optional file restore](preview.svg)
+![Retry from here · Edit and resend](../assets/screenshots/quick-actions.png)
