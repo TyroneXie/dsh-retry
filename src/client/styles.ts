@@ -23,8 +23,6 @@ export const CLASS = {
   popoverPrimary: 'dsh-rewind-popover-primary',
   popoverGhost: 'dsh-rewind-popover-ghost',
   guardHint: 'dsh-rewind-guard-hint',
-  editPanel: 'dsh-rewind-edit-panel',
-  editArea: 'dsh-rewind-edit-area',
 } as const
 
 /** One injected stylesheet (scoped under `.dsh-rewind-*`). */
@@ -315,51 +313,6 @@ export const STYLE = `
   color: var(--dsw-alias-label-tertiary);
 }
 
-/* ---- Inline edit panel (Codex-style quick edit + send) ---- */
-/* Anchored like the mode popover (fixed, elevated), but sized like a composer:
-   wide enough for real message text, with a comfortable textarea. */
-.dsh-rewind-edit-panel {
-  position: fixed;
-  z-index: 1100;
-  box-sizing: border-box;
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  /* Width is set by JS to the message row's content width. */
-  padding: 14px;
-  border-radius: var(--dsw-radius-lg, 12px);
-  background: var(--dsw-specific-menu, var(--dsw-alias-bg-layer-3));
-  backdrop-filter: var(--dsw-menu-backdrop-filter);
-  isolation: isolate;
-  --dsw-elevation-stroke-color: var(--dsw-alias-border-l1);
-  box-shadow: var(--dsw-elevation-prominent);
-  font-size: 14px;
-  line-height: 1.5;
-  color: var(--dsw-alias-label-primary);
-}
-.dsh-rewind-edit-area {
-  box-sizing: border-box;
-  width: 100%;
-  min-height: 120px;
-  max-height: 50vh;
-  resize: vertical;
-  padding: 10px 12px;
-  border: 1px solid var(--dsw-alias-border-l1);
-  border-radius: var(--dsw-radius-sm, 8px);
-  background: var(--dsw-alias-bg-layer-1);
-  color: var(--dsw-alias-label-primary);
-  font: inherit;
-}
-.dsh-rewind-edit-area:focus {
-  outline: none;
-  border-color: var(--dsw-alias-border-active, var(--dsw-alias-border-l2));
-}
-/* The action row inherits the popover's button chrome; nudge the sizes up to
-   match the larger panel. */
-.dsh-rewind-edit-panel .dsh-rewind-popover-actions {
-  justify-content: flex-end;
-  gap: 8px;
-}
 .dsh-rewind-edit-panel .dsh-rewind-popover-primary,
 .dsh-rewind-edit-panel .dsh-rewind-popover-ghost {
   font-size: 13px;

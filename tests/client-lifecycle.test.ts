@@ -26,7 +26,7 @@ import type { RewindFace } from '../src/client/face.ts'
 import { closePopover, openPopover, type PopoverOptions } from '../src/client/popover.ts'
 import { isRewindInertSession } from '../src/client/rewind-flow.ts'
 import { CLASS } from '../src/client/styles.ts'
-import { officialRow, ROW_PROPS, ROW_TEXT } from './support/chat-row.ts'
+import { officialRow, ROW_PROPS } from './support/chat-row.ts'
 
 /** A disposer yielded by the plugin's lifecycle generator. */
 type Disposer = () => unknown
@@ -372,13 +372,12 @@ describe('client plugin lifecycle', () => {
     mounted.dispose()
   })
 
-  it('opens the inline edit panel for the row that owns the clicked action', () => {
-    // The end-to-end wiring of the new surface: takeover -> render -> click on
-    // the edit action -> the inline edit panel, prefilled with the row's text.
+  it('renders the two quick actions for the row that owns them', () => {
+    // The end-to-end wiring of the new surface: takeover -> render -> the
+    // retry and edit actions, gated by eligibility.
     vi.spyOn(console, 'warn').mockReturnValue(undefined)
     const nodes: FakeNodeEntry[] = [{ component: officialRow, options: { key: 'user' } }]
     const mounted = mountClient(nodes)
-    // The row's props name its session; the action resolves the live face.
     ;(mounted.ctx.sessions as unknown as { binding: (id: string) => unknown }).binding =
       () => ({ session: fakeSession() })
     apply(mounted.ctx)
@@ -391,11 +390,6 @@ describe('client plugin lifecycle', () => {
     expect(actions.length).toBe(2)
     expect(actions[0]!.getAttribute('aria-label')).toBe('button.retry.aria')
     expect(actions[1]!.getAttribute('aria-label')).toBe('button.edit.aria')
-
-    act(() => { actions[1]!.click() })
-    const panel = document.querySelector(`.${CLASS.editPanel}`)
-    expect(panel).not.toBeNull()
-    expect((panel?.querySelector('textarea') as HTMLTextAreaElement | null)?.value).toBe(ROW_TEXT)
 
     act(() => { root.unmount() })
     mounted.dispose()

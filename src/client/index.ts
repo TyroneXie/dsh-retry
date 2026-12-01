@@ -33,7 +33,6 @@ import { closePopover, openPopover } from './popover.ts'
 import { installChatViewVisibility } from './visibility.ts'
 import { installRowAction, type RowAction, type SlotLedger } from './mount.tsx'
 import { quickActionRenderer } from './quick-actions.tsx'
-import { closeEditPanel, openEditPanel } from './edit-panel.ts'
 import { createPendingBridge } from './pending-mount.tsx'
 import { composerSurface, isRewindInertSession, runRewindAndFill, writeComposer } from './rewind-flow.ts'
 import type { MessageImageRef } from './hidden.ts'
@@ -520,7 +519,6 @@ export function apply(ctx: ClientContext): void {
     const retryRow = (row: RowAction, _anchor: HTMLElement): void => {
       const face = sessionOf(row.sessionId)
       if (face === undefined) return
-      closeEditPanel()
       void runRewindAndFill(face, row.seq, 'conversation', isMainViewSession, setComposerText, restoreImages, code => t(contractErrorKey(code)), {
         afterFill: filled => {
           if (!filled) return
@@ -534,30 +532,16 @@ export function apply(ctx: ClientContext): void {
     }
 
     /**
-     * Open the inline edit panel for one row (Codex-style: Cancel/Send,
-     * no confirmation dialog). Send rewinds and submits the edited text.
+    /**
+     * Edit-and-resend, the plugin's classic flow: rewind to the row, put its
+     * text (and images) back into the composer, and hand the keyboard over —
+     * the user edits and sends from the input box themselves.
      */
-    const editRow = (row: RowAction, anchor: HTMLElement): void => {
+    const editRow = (row: RowAction, _anchor: HTMLElement): void => {
       const face = sessionOf(row.sessionId)
       if (face === undefined) return
-      openEditPanel({
-        text: row.text,
-        t,
-        anchor,
-        onSend: text => {
-          void runRewindAndFill(face, row.seq, 'conversation', isMainViewSession, setComposerText, restoreImages, code => t(contractErrorKey(code)), {
-            draftText: text,
-            afterFill: filled => {
-              if (!filled) return
-              try {
-                composerFacade(row.sessionId)?.submit()
-              } catch (error) {
-                rewindLog.warn('refill', 'auto-submit after edit threw', error)
-              }
-            },
-          })
-        },
-        onClose: () => focusComposer(row.sessionId),
+      void runRewindAndFill(face, row.seq, 'conversation', isMainViewSession, setComposerText, restoreImages, code => t(contractErrorKey(code)), {
+        afterFill: () => { focusComposer(row.sessionId) },
       })
     }
 

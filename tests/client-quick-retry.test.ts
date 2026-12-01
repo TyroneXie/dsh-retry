@@ -1,17 +1,15 @@
 /**
  * @vitest-environment jsdom
  *
- * Quick-retry row actions: the two-button renderer, the inline edit panel
- * (open/close/send), and the retry/edit -> runRewindAndFill -> auto-submit
- * chain through the composer facade's submit channel.
+ * Quick-retry row actions: the two-button renderer, the runRewindAndFill
+ * quick-retry options (draftText replacement + afterFill), and the
+ * empty-composer guard semantics.
  */
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { SessionFace } from '@deepseek-ai/dsh-api-session-controller/client'
 import { runRewindAndFill } from '../src/client/rewind-flow.ts'
-import { openEditPanel, closeEditPanel } from '../src/client/edit-panel.ts'
 import { quickActionRenderer } from '../src/client/quick-actions.tsx'
 import type { TakeoverStore } from '../src/client/claim.ts'
-import { CLASS } from '../src/client/styles.ts'
 
 const TEXT = 'retry me'
 
@@ -46,49 +44,10 @@ function composer(sessionId = 's1'): HTMLElement {
   return element
 }
 
-const t = (key: string): string => key
-
 afterEach(() => {
   vi.unstubAllGlobals()
   vi.restoreAllMocks()
   document.body.innerHTML = ''
-  closeEditPanel()
-})
-
-describe('inline edit panel', () => {
-  it('opens prefilled, sends the edited text, and closes on Cancel', () => {
-    const anchor = document.createElement('button')
-    document.body.append(anchor)
-    const sent: string[] = []
-    openEditPanel({ text: TEXT, t, anchor, onSend: text => { sent.push(text) } })
-    const panel = document.querySelector(`.${CLASS.editPanel}`)
-    expect(panel).not.toBeNull()
-    const area = panel!.querySelector('textarea') as HTMLTextAreaElement
-    expect(area.value).toBe(TEXT)
-    area.value = 'edited'
-    const send = panel!.querySelector(`.${CLASS.popoverPrimary}`) as HTMLButtonElement
-    send.click()
-    expect(sent).toEqual(['edited'])
-    expect(document.querySelector(`.${CLASS.editPanel}`)).toBeNull()
-
-    openEditPanel({ text: TEXT, t, anchor, onSend: () => {} })
-    const cancel = document.querySelector(`.${CLASS.popoverGhost}`) as HTMLButtonElement
-    cancel.click()
-    expect(document.querySelector(`.${CLASS.editPanel}`)).toBeNull()
-  })
-
-  it('closes on outside pointerdown and replaces a live panel on reopen', () => {
-    const anchor = document.createElement('button')
-    document.body.append(anchor)
-    openEditPanel({ text: TEXT, t, anchor, onSend: () => {} })
-    document.body.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }))
-    expect(document.querySelector(`.${CLASS.editPanel}`)).toBeNull()
-    openEditPanel({ text: 'a', t, anchor, onSend: () => {} })
-    openEditPanel({ text: 'b', t, anchor, onSend: () => {} })
-    const panels = document.querySelectorAll(`.${CLASS.editPanel}`)
-    expect(panels.length).toBe(1)
-    expect((panels[0]!.querySelector('textarea') as HTMLTextAreaElement).value).toBe('b')
-  })
 })
 
 describe('runRewindAndFill quick-retry options', () => {
@@ -125,6 +84,14 @@ describe('runRewindAndFill quick-retry options', () => {
     await runRewindAndFill(fakeSession(), 5, 'conversation', () => true, setText)
     expect(setText).not.toHaveBeenCalled()
   })
+
+  it('refills the withdrawn text as-is without options', async () => {
+    composer()
+    stubContract()
+    const setText = vi.fn(() => true)
+    await runRewindAndFill(fakeSession(), 5, 'conversation', () => true, setText)
+    expect(setText).toHaveBeenCalledWith('s1', TEXT)
+  })
 })
 
 describe('quickActionRenderer', () => {
@@ -134,7 +101,7 @@ describe('quickActionRenderer', () => {
       getSnapshot: () => ({ buttonYield: false }),
     } as unknown as TakeoverStore
     const renderer = quickActionRenderer(
-      t, () => true,
+      (key: string) => key, () => true,
       () => {}, () => {},
       takeover,
     )
