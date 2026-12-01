@@ -21,3 +21,30 @@ export function RewindIcon({ size = 15, className }: IconProps): ReactNode {
     </svg>
   )
 }
+/**
+ * The ⟳ retry glyph for the quick-retry row action: resend the withdrawn
+ * message as-is, one click.
+ * @param props - shared icon props (`size`, `className`).
+ */
+export function RetryIcon({ size = 15, className }: IconProps): ReactNode {
+  return (
+    <svg width={size} height={size} viewBox="0 0 16 16" fill="none" aria-hidden="true" className={className}>
+      <path d="M13.5 8a5.5 5.5 0 1 1-1.6-3.9" stroke="currentColor" strokeWidth="1.25" strokeLinecap="round" />
+      <path d="M13.7 1.8v2.7h-2.7" stroke="currentColor" strokeWidth="1.25" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  )
+}
+
+/**
+ * The ✏ edit glyph for the inline-edit row action: edit this message and send
+ * the edited text.
+ * @param props - shared icon props (`size`, `className`).
+ */
+export function EditIcon({ size = 15, className }: IconProps): ReactNode {
+  return (
+    <svg width={size} height={size} viewBox="0 0 16 16" fill="none" aria-hidden="true" className={className}>
+      <path d="M11.3 2.2a1.6 1.6 0 0 1 2.3 2.3L5.4 12.7l-3.1 1 1-3.1 8-8.4Z" stroke="currentColor" strokeWidth="1.25" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  )
+}
+

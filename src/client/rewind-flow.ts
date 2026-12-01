@@ -137,6 +137,9 @@ function imageRefsOfWithdraw(attachments: readonly unknown[]): readonly MessageI
  * @param setComposerText - writes one session's composer draft.
  * @param restoreImages - restores the target's images into the composer draft.
  * @param failureText - localizes one stable contract failure code.
+ * @param options - quick-retry extensions: `draftText` replaces the refilled
+ *   text (the inline edit), and `afterFill` runs once the refill settled,
+ *   receiving whether the text was actually written (the auto-send gate).
  */
 export async function runRewindAndFill(
   session: SessionFace,
@@ -146,6 +149,12 @@ export async function runRewindAndFill(
   setComposerText: (sessionId: string, text: string) => boolean,
   restoreImages?: (sessionId: string, images: readonly MessageImageRef[]) => Promise<void>,
   failureText?: (code: string) => string,
+  options?: {
+    /** Replacement draft text; omit to refill the withdrawn text as-is. */
+    readonly draftText?: string,
+    /** Post-refill callback; `filled` is whether the text refill applied. */
+    readonly afterFill?: (filled: boolean) => void,
+  },
 ): Promise<void> {
   const textOfFailure = (code: string): string => failureText?.(code) ?? code
   const preview = await previewOverApi(session.sessionId, seq)
@@ -189,17 +198,30 @@ export async function runRewindAndFill(
       rewindLog.warn('refill', `image restore for @${seq} threw`, error)
     }
   }
-  if (withdraw.text === '') return
+  // The quick-retry edit replaces the refilled text entirely; the withdrawn
+  // text is dropped on purpose.
+  const refillText = options?.draftText ?? withdraw.text
+  if (refillText === '') {
+    options?.afterFill?.(false)
+    return
+  }
   // Empty-composer guard (Claude Code parity): never clobber a draft the user
-  // is already editing.
-  if (composerText(session.sessionId).trim() !== '') return
+  // is already editing. A quick-retry edit bypasses the guard on purpose — the
+  // edit panel is the sender's own intent, and the panel only opens from an
+  // explicit click.
+  const bypassGuard = options?.draftText !== undefined
+  if (!bypassGuard && composerText(session.sessionId).trim() !== '') {
+    options?.afterFill?.(false)
+    return
+  }
+  let filled = false
   try {
-    setComposerText(session.sessionId, withdraw.text)
+    filled = setComposerText(session.sessionId, refillText)
   } catch (error) {
     rewindLog.warn('refill', `composer refill @${seq} threw`, error)
   }
+  options?.afterFill?.(filled)
 }
-
 /**
  * The composer's text-holding element: the Lexical `contenteditable`
  * div `[data-composer-input]` (the facade `setDraft` is preferred in

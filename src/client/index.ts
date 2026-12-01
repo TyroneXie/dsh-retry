@@ -32,7 +32,8 @@ import {
 import { closePopover, openPopover } from './popover.ts'
 import { installChatViewVisibility } from './visibility.ts'
 import { installRowAction, type RowAction, type SlotLedger } from './mount.tsx'
-import { rewindActionRenderer } from './action.tsx'
+import { quickActionRenderer } from './quick-actions.tsx'
+import { closeEditPanel, openEditPanel } from './edit-panel.ts'
 import { createPendingBridge } from './pending-mount.tsx'
 import { composerSurface, isRewindInertSession, runRewindAndFill, writeComposer } from './rewind-flow.ts'
 import type { MessageImageRef } from './hidden.ts'
@@ -91,7 +92,7 @@ type DurableImageRef = Parameters<SessionFace['readAttachment']>[0]
  * package and survives harness version drift.
  */
 interface SessionInputResolverLike {
-  for(actx: unknown): { setDraft(text: string): void; focus(): void }
+  for(actx: unknown): { setDraft(text: string): void; focus(): void; submit?(mode?: unknown, source?: unknown): void }
 }
 
 /**
@@ -233,7 +234,7 @@ export function apply(ctx: ClientContext): void {
      * The session's composer facade (draft write + focus), resolved lazily
      * through `ctx.get`; `scope` is reached via `sessions.scope`. Never throws.
      */
-    const composerFacade = (sessionId: string): { setDraft(text: string): void; focus(): void } | undefined => {
+    const composerFacade = (sessionId: string): { setDraft(text: string): void; focus(): void; submit(): boolean } | undefined => {
       const conversation = (ctx as { get(name: string): unknown }).get('conversation') as { input?: SessionInputResolverLike } | undefined
       const input = conversation?.input
       const scope = (ctx.sessions as { scope?: (id: SessionId) => unknown }).scope?.(sessionId as SessionId)
@@ -241,6 +242,15 @@ export function apply(ctx: ClientContext): void {
       return {
         setDraft: (draft: string) => { input.for(scope).setDraft(draft) },
         focus: () => { input.for(scope).focus() },
+        submit: () => {
+          // SessionInput.submit() is the harness's own send channel (the Enter
+          // path). The face type does not declare it on every version, so call
+          // it structurally and report availability.
+          const face = input.for(scope) as { submit?(mode?: unknown, source?: unknown): void }
+          if (typeof face.submit !== 'function') return false
+          face.submit('default', 'click')
+          return true
+        },
       }
     }
 
@@ -501,6 +511,55 @@ export function apply(ctx: ClientContext): void {
 
     // ---- per-message rewind action (a child of the official actions row) ----
     /**
+     * One-click retry: rewind to the row and resend its original text.
+     * Images ride the normal refill path; the composer submits itself
+     * through the harness's own submit channel once the refill settled.
+     */
+    const retryRow = (row: RowAction, _anchor: HTMLElement): void => {
+      const face = sessionOf(row.sessionId)
+      if (face === undefined) return
+      closeEditPanel()
+      void runRewindAndFill(face, row.seq, 'conversation', isMainViewSession, setComposerText, restoreImages, code => t(contractErrorKey(code)), {
+        afterFill: filled => {
+          if (!filled) return
+          try {
+            composerFacade(row.sessionId)?.submit()
+          } catch (error) {
+            rewindLog.warn('refill', 'auto-submit after retry threw', error)
+          }
+        },
+      })
+    }
+
+    /**
+     * Open the inline edit panel for one row (Codex-style: Cancel/Send,
+     * no confirmation dialog). Send rewinds and submits the edited text.
+     */
+    const editRow = (row: RowAction, anchor: HTMLElement): void => {
+      const face = sessionOf(row.sessionId)
+      if (face === undefined) return
+      openEditPanel({
+        text: row.text,
+        t,
+        anchor,
+        onSend: text => {
+          void runRewindAndFill(face, row.seq, 'conversation', isMainViewSession, setComposerText, restoreImages, code => t(contractErrorKey(code)), {
+            draftText: text,
+            afterFill: filled => {
+              if (!filled) return
+              try {
+                composerFacade(row.sessionId)?.submit()
+              } catch (error) {
+                rewindLog.warn('refill', 'auto-submit after edit threw', error)
+              }
+            },
+          })
+        },
+        onClose: () => focusComposer(row.sessionId),
+      })
+    }
+
+    /**
      * Open the mode popover for one row, anchored at its action button.
      * @returns whether the panel opened; a missing session is the only refusal.
      */
@@ -562,7 +621,7 @@ export function apply(ctx: ClientContext): void {
     try {
       yield installRowAction({
         slots: ctx.slots as unknown as SlotLedger,
-        render: rewindActionRenderer(t, canRewindIn, openRewindFor, takeover),
+        render: quickActionRenderer(t, canRewindIn, retryRow, editRow, takeover),
       })
     } catch (error) {
       rewindLog.error('action', 'rewind action mount failed', error)

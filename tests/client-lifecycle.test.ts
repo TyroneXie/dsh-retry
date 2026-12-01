@@ -372,9 +372,9 @@ describe('client plugin lifecycle', () => {
     mounted.dispose()
   })
 
-  it('opens the mode popover for the row that owns the clicked action', () => {
-    // The end-to-end wiring of the new surface: takeover -> render -> click ->
-    // the same popover the `/rewind` flow opens, carrying this row's target.
+  it('opens the inline edit panel for the row that owns the clicked action', () => {
+    // The end-to-end wiring of the new surface: takeover -> render -> click on
+    // the edit action -> the inline edit panel, prefilled with the row's text.
     vi.spyOn(console, 'warn').mockReturnValue(undefined)
     const nodes: FakeNodeEntry[] = [{ component: officialRow, options: { key: 'user' } }]
     const mounted = mountClient(nodes)
@@ -387,13 +387,15 @@ describe('client plugin lifecycle', () => {
     document.body.append(container)
     const root = createRoot(container)
     act(() => { root.render(createElement(nodes[0]!.component as () => ReactNode, ROW_PROPS)) })
-    const button = container.querySelector<HTMLButtonElement>('button.dsh-rewind-action')
-    expect(button?.getAttribute('aria-label')).toBe('button.aria')
+    const actions = container.querySelectorAll<HTMLButtonElement>('button.dsh-rewind-action')
+    expect(actions.length).toBe(2)
+    expect(actions[0]!.getAttribute('aria-label')).toBe('button.retry.aria')
+    expect(actions[1]!.getAttribute('aria-label')).toBe('button.edit.aria')
 
-    act(() => { button!.click() })
-    expect(document.querySelector(`.${CLASS.popover}`)).not.toBeNull()
-    expect(document.querySelector(`.${CLASS.popoverTarget}`)?.textContent).toBe(ROW_TEXT)
-    expect(button?.getAttribute('aria-expanded')).toBe('true')
+    act(() => { actions[1]!.click() })
+    const panel = document.querySelector(`.${CLASS.editPanel}`)
+    expect(panel).not.toBeNull()
+    expect((panel?.querySelector('textarea') as HTMLTextAreaElement | null)?.value).toBe(ROW_TEXT)
 
     act(() => { root.unmount() })
     mounted.dispose()
