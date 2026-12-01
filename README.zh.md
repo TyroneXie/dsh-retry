@@ -4,9 +4,9 @@ DeepSeek Harness 插件：**就地回退对话到任意更早的用户消息**�
 
 [English](README.md) | 中文
 
-[![npm version](https://img.shields.io/npm/v/dsh-rewind-plugin.svg)](https://www.npmjs.com/package/dsh-rewind-plugin)
-[![npm downloads](https://img.shields.io/npm/dt/dsh-rewind-plugin.svg)](https://www.npmjs.com/package/dsh-rewind-plugin)
-[![tests](https://img.shields.io/endpoint?url=https%3A%2F%2Fgist.githubusercontent.com%2FSiriLee%2Fdb3b9260351c2b26eb3d201c2ed29df1%2Fraw%2Fbadge.json)](https://github.com/SiriLee/dsh-rewind/actions/workflows/ci.yml)
+[![npm version](https://img.shields.io/npm/v/dsh-retry-plugin.svg)](https://www.npmjs.com/package/dsh-rewind-plugin)
+[![npm downloads](https://img.shields.io/npm/dt/dsh-retry-plugin.svg)](https://www.npmjs.com/package/dsh-rewind-plugin)
+[![tests](https://img.shields.io/endpoint?url=https%3A%2F%2Fgist.githubusercontent.com%2FSiriLee%2Fdb3b9260351c2b26eb3d201c2ed29df1%2Fraw%2Fbadge.json)](https://github.com/TyroneXie/dsh-retry/actions/workflows/ci.yml)
 
 ![回退到更早的消息，可选一并还原文件](docs/preview.zh.svg)
 
@@ -36,17 +36,17 @@ DeepSeek Harness 插件：**就地回退对话到任意更早的用户消息**�
 **命令行**：
 
 ```sh
-dsh plugin --profile <name> add dsh-rewind-plugin
+dsh plugin --profile <name> add dsh-retry-plugin
 ```
 
-**图形界面**：**插件**页 → **添加插件** → 填入 `dsh-rewind-plugin` → 安装。
+**图形界面**：**插件**页 → **添加插件** → 填入 `dsh-retry-plugin` → 安装。
 
-<img src="assets/screenshots/add-plugin.png" width="600" alt="「添加插件」弹窗：在输入框填入 dsh-rewind-plugin"><br>
+<img src="assets/screenshots/add-plugin.png" width="600" alt="「添加插件」弹窗：在输入框填入 dsh-retry-plugin"><br>
 
-默认安装适配最新的 DSH 稳定版本。若你的 DSH 版本不同，请在 [Releases](https://github.com/SiriLee/dsh-rewind/releases) 页面找到匹配的插件版本。
+默认安装适配最新的 DSH 稳定版本。若你的 DSH 版本不同，请在 [Releases](https://github.com/TyroneXie/dsh-retry/releases) 页面找到匹配的插件版本。
 
 > [!WARNING]
-> npm 上的 `dsh-rewind` 属于其他作者，请用 `dsh-rewind-plugin` 安装。
+> npm 上的 `dsh-rewind` 属于其他作者，请用 `dsh-retry-plugin` 安装。
 
 ## 使用
 
@@ -80,7 +80,7 @@ dsh plugin --profile <name> add dsh-rewind-plugin
 
 ```sh
 # 卸载插件
-dsh plugin --profile <name> remove dsh-rewind-plugin
+dsh plugin --profile <name> remove dsh-retry-plugin
 
 # 如需同时删除本地数据
 rm -rf <dsh home>/rewind-snapshots

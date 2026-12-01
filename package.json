@@ -1,7 +1,7 @@
 {
-  "name": "dsh-rewind-plugin",
+  "name": "dsh-retry-plugin",
   "version": "0.26.0",
-  "description": "In-window conversation rewind with workspace file restore",
+  "description": "Retry or edit any earlier message in place: rewinds the conversation and resends, with workspace file restore",
   "icon": "./assets/icon.svg",
   "keywords": [
     "deepseek-harness",
@@ -14,11 +14,11 @@
   ],
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/SiriLee/dsh-rewind.git"
+    "url": "git+https://github.com/TyroneXie/dsh-retry.git"
   },
-  "homepage": "https://github.com/SiriLee/dsh-rewind#readme",
+  "homepage": "https://github.com/TyroneXie/dsh-retry#readme",
   "bugs": {
-    "url": "https://github.com/SiriLee/dsh-rewind/issues"
+    "url": "https://github.com/TyroneXie/dsh-retry/issues"
   },
   "license": "MIT",
   "engines": {
@@ -197,5 +197,6 @@
     "react-dom": "^19.3.1",
     "typescript": "^7.0.2",
     "vitest": "^4.1.10"
-  }
+  },
+  "author": "TyroneXie"
 }

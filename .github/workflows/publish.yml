@@ -21,11 +21,13 @@ name: Publish to npm
 # Requires npm >= 11.5.1: Node 24 ships it natively (Node 22's npm 10.x
 # cannot self-upgrade reliably), so this job pins Node 24.
 
-on:
-  push:
-    tags:
-      - 'v*.*.*'
-  workflow_dispatch:
+# Publishing is disabled in this fork until npm Trusted Publishing is configured for dsh-retry-plugin.
+# Re-enable by removing the leading '#' below (or delete this file after configuring npm).
+# on:
+#   push:
+#     tags:
+#       - 'v*.*.*'
+#   workflow_dispatch:
 
 permissions:
   contents: write # auto-create the GitHub Release

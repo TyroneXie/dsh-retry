@@ -235,7 +235,7 @@ describe('client plugin lifecycle', () => {
     // and the zero-UI bridge that mounts the pending retract layer.
     expect(mounted.slotEntries.map(entry => entry.name))
       .toEqual(['plugins.bundle.config', 'conversation.session.header.actions'])
-    expect(mounted.slotEntries[0]?.key).toBe('dsh-rewind-plugin')
+    expect(mounted.slotEntries[0]?.key).toBe('dsh-retry-plugin')
     expect(mounted.slotEntries[1]?.id).toBe('dsh-rewind-pending')
     expect([...mounted.registered].sort()).toEqual(['rewind', 'undo'])
     mounted.dispose()
@@ -368,7 +368,7 @@ describe('client plugin lifecycle', () => {
     vi.spyOn(console, 'error').mockReturnValue(undefined)
     expect(() => { apply(mounted.ctx) }).not.toThrow()
     expect([...mounted.registered].sort()).toEqual(['rewind', 'undo'])
-    expect(document.head.querySelector('style[data-plugin="dsh-rewind-plugin"]')).not.toBeNull()
+    expect(document.head.querySelector('style[data-plugin="dsh-retry-plugin"]')).not.toBeNull()
     mounted.dispose()
   })
 
@@ -412,9 +412,9 @@ describe('client plugin lifecycle', () => {
   it('installs and removes its style on unload', () => {
     const mounted = mountClient()
     apply(mounted.ctx)
-    expect(document.head.querySelector('style[data-plugin="dsh-rewind-plugin"]')).not.toBeNull()
+    expect(document.head.querySelector('style[data-plugin="dsh-retry-plugin"]')).not.toBeNull()
     mounted.dispose()
-    expect(document.head.querySelector('style[data-plugin="dsh-rewind-plugin"]')).toBeNull()
+    expect(document.head.querySelector('style[data-plugin="dsh-retry-plugin"]')).toBeNull()
   })
 
   it('closes an open mode popover when the plugin is unloaded', () => {

@@ -53,7 +53,7 @@ async function exists(path: string): Promise<void> {
 
 describe('package layout', () => {
   it('ships every artifact the plugin needs at install time', () => {
-    expect(pkg.name).toBe('dsh-rewind-plugin')
+    expect(pkg.name).toBe('dsh-retry-plugin')
     expect(pkg.private).not.toBe(true)
     for (const entry of [
       'lib',

@@ -1,5 +1,5 @@
 /**
- * dsh-rewind client build identity.
+ * dsh-retry client build identity.
  *
  * Two constants are injected by `scripts/build.mjs` at esbuild time (see the
  * `define` block there) and are NOT present in the source. They answer the
@@ -11,7 +11,7 @@
  * They are read once at module load and surfaced (behind the existing
  * `dsh-rewind.debug` switch, never a new key) by `apply` in `index.ts`.
  *
- * @module dsh-rewind/client/build-info
+ * @module dsh-retry/client/build-info
  */
 
 // Build-time globals, replaced by esbuild's `define` (see `scripts/build.mjs`);
@@ -32,7 +32,7 @@ export const PLUGIN_VERSION: string =
  * `plugins.bundle.config` key and the `<style data-plugin>` tag; a test pins
  * it to `package.json`.
  */
-export const PLUGIN_PACKAGE = 'dsh-rewind-plugin'
+export const PLUGIN_PACKAGE = 'dsh-retry-plugin'
 
 /** Short content hash of the client source, for stale-bundle detection. */
 export const BUILD_HASH: string =
