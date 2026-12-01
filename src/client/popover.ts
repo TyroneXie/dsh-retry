@@ -40,6 +40,8 @@ export interface PopoverOptions {
    * runRewindAndFill in rewind-flow.ts).
    */
   readonly onRewind?: (mode: 'conversation' | 'both') => void
+  /** Open straight to the impact step (the file-restore preview), skipping mode selection. */
+  readonly initialStep?: 'modes' | 'impact'
   /** Live file-checkpointing policy, for the incomplete-restore note. */
   readonly checkpointingEnabled?: boolean
   /** Preview transport for this popover; defaults to the unavailable channel. */
@@ -424,7 +426,8 @@ export function openPopover(opts: PopoverOptions): void {
   let impactOutcome: PreviewOutcome = null
 
   /** Current step: Esc acts as cancel on the modes step, as back on impact. */
-  let step: 'modes' | 'impact' = 'modes'
+  const initialStep: 'modes' | 'impact' = opts.initialStep === 'impact' ? 'impact' : 'modes'
+  let step: 'modes' | 'impact' = initialStep
   /** The panel's target line: the caller's text, or the withdrawal once preview answers. */
   let targetText = preview
   /** Close if the anchor left the document; assigned once the shell mounts. */
@@ -482,8 +485,10 @@ export function openPopover(opts: PopoverOptions): void {
       else closePopover()
     }
   }
-
-  renderModes()
+  if (step === 'impact') renderImpact()
+  else renderModes()
+  if (initialStep === 'impact') renderImpact()
+  else renderModes()
   const shell = mountShell(root, anchor, onKeyDown, opts.placement ?? 'above')
   recheck = shell.recheck
   popoverEl = root

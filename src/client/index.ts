@@ -35,7 +35,7 @@ import { installRowAction, type RowAction, type SlotLedger } from './mount.tsx'
 import { quickActionRenderer } from './quick-actions.tsx'
 import { createPendingBridge } from './pending-mount.tsx'
 import { composerSurface, isRewindInertSession, runRewindAndFill, writeComposer } from './rewind-flow.ts'
-import { closeEditConfirm, openEditConfirm } from './edit-confirm.ts'
+import { closeEditPanel, openEditPanel } from './edit-panel.ts'
 import type { MessageImageRef } from './hidden.ts'
 import { createCommandFace } from './command-takeover.ts'
 import { CommandConflicts } from './command-conflicts.ts'
@@ -520,7 +520,7 @@ export function apply(ctx: ClientContext): void {
     const retryRow = (row: RowAction, _anchor: HTMLElement): void => {
       const face = sessionOf(row.sessionId)
       if (face === undefined) return
-      closeEditConfirm()
+      closeEditPanel()
       void runRewindAndFill(face, row.seq, 'conversation', isMainViewSession, setComposerText, restoreImages, code => t(contractErrorKey(code)), {
         afterFill: filled => {
           if (!filled) return
@@ -534,22 +534,52 @@ export function apply(ctx: ClientContext): void {
     }
 
     /**
-     * Edit: ask first (Cancel restores nothing), then rewind to the row,
-     * put its text (and images) back into the composer, and hand the
-     * keyboard over — the user edits and sends from the input box.
+     * Edit in place: an editor panel covers this message row (Claude Code
+     * style). Cancel leaves everything untouched; Send rewinds to this
+     * message and submits the edited text through the harness's own
+     * submit channel. The bottom composer is never touched.
      */
     const editRow = (row: RowAction, anchor: HTMLElement): void => {
       const face = sessionOf(row.sessionId)
       if (face === undefined) return
-      openEditConfirm({
+      openEditPanel({
         text: row.text,
         t,
         anchor,
-        onConfirm: () => {
+        onSend: text => {
           void runRewindAndFill(face, row.seq, 'conversation', isMainViewSession, setComposerText, restoreImages, code => t(contractErrorKey(code)), {
-            afterFill: () => { focusComposer(row.sessionId) },
+            draftText: text,
+            afterFill: filled => {
+              if (!filled) return
+              try {
+                composerFacade(row.sessionId)?.submit()
+              } catch (error) {
+                rewindLog.warn('refill', 'auto-submit after inline edit threw', error)
+              }
+            },
           })
         },
+      })
+    }
+
+    /**
+     * Restore conversation AND workspace files: opens the impact step
+     * (the file-change preview) directly; confirming runs the 'both' rewind.
+     */
+    const rewindRow = (row: RowAction, anchor: HTMLElement): void => {
+      const face = sessionOf(row.sessionId)
+      if (face === undefined) return
+      openPopover({
+        session: face,
+        seq: row.seq,
+        preview: row.text,
+        anchor,
+        t,
+        initialStep: 'impact',
+        checkpointingEnabled: checkpointingEnabled(),
+        previewCall: previewOverApi,
+        focusComposer,
+        onRewind: mode => { void runRewindAndFill(face, row.seq, mode, isMainViewSession, setComposerText, restoreImages, code => t(contractErrorKey(code))) },
       })
     }
 
@@ -615,7 +645,7 @@ export function apply(ctx: ClientContext): void {
     try {
       yield installRowAction({
         slots: ctx.slots as unknown as SlotLedger,
-        render: quickActionRenderer(t, canRewindIn, retryRow, editRow, takeover),
+        render: quickActionRenderer(t, canRewindIn, retryRow, editRow, rewindRow, takeover),
       })
     } catch (error) {
       rewindLog.error('action', 'rewind action mount failed', error)

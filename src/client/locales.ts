@@ -61,6 +61,10 @@ export const en = {
   'edit.working': 'Rewinding…',
   'edit.confirm.title': 'Rewind to this message and edit it?',
   'edit.confirm.ok': 'Edit',
+  'button.rewind.title': 'Rewind with files',
+  'button.rewind.aria': 'Rewind this message and restore workspace files',
+  'edit.inline.title': 'Edit this message',
+  'edit.inline.restore': 'Restore',
 } satisfies Record<string, string>
 
 /** The rewind namespace key union. */
@@ -134,6 +138,10 @@ export const zh: Record<RewindKey, string> = {
   'edit.working': '回退中…',
   'edit.confirm.title': '回退到这条消息并编辑？',
   'edit.confirm.ok': '编辑',
+  'button.rewind.title': '回退并还原文件',
+  'button.rewind.aria': '回退此消息并还原工作区文件',
+  'edit.inline.title': '编辑这条消息',
+  'edit.inline.restore': '还原',
 }
 
 /** Japanese dictionary, checked complete against the en key set. */
@@ -197,6 +205,10 @@ export const ja: Record<RewindKey, string> = {
   'edit.working': '巻き戻し中…',
   'edit.confirm.title': 'このメッセージまで巻き戻して編集しますか？',
   'edit.confirm.ok': '編集',
+  'button.rewind.title': '巻き戻してファイル復元',
+  'button.rewind.aria': 'このメッセージを巻き戻しファイルを復元',
+  'edit.inline.title': 'このメッセージを編集',
+  'edit.inline.restore': '復元',
 }
 
 /** Spanish dictionary, checked complete against the en key set. */
@@ -260,6 +272,10 @@ export const es: Record<RewindKey, string> = {
   'edit.working': 'Rebobinando…',
   'edit.confirm.title': '¿Rebobinar a este mensaje y editarlo?',
   'edit.confirm.ok': 'Editar',
+  'button.rewind.title': 'Rebobinar con archivos',
+  'button.rewind.aria': 'Rebobinar y restaurar archivos del espacio de trabajo',
+  'edit.inline.title': 'Editar este mensaje',
+  'edit.inline.restore': 'Restaurar',
 }
 
 /** French dictionary, checked complete against the en key set. */
@@ -323,6 +339,10 @@ export const fr: Record<RewindKey, string> = {
   'edit.working': 'Rembobinage…',
   'edit.confirm.title': 'Rembobiner ce message pour le modifier ?',
   'edit.confirm.ok': 'Modifier',
+  'button.rewind.title': 'Rembobiner avec fichiers',
+  'button.rewind.aria': 'Rembobiner et restaurer les fichiers du projet',
+  'edit.inline.title': 'Modifier ce message',
+  'edit.inline.restore': 'Restaurer',
 }
 
 /** German dictionary, checked complete against the en key set. */
@@ -386,6 +406,10 @@ export const de: Record<RewindKey, string> = {
   'edit.working': 'Zurücksetzen…',
   'edit.confirm.title': 'Zu dieser Nachricht zurückkehren und sie bearbeiten?',
   'edit.confirm.ok': 'Bearbeiten',
+  'button.rewind.title': 'Mit Dateien zurücksetzen',
+  'button.rewind.aria': 'Nachricht zurücksetzen und Arbeitsdateien wiederherstellen',
+  'edit.inline.title': 'Diese Nachricht bearbeiten',
+  'edit.inline.restore': 'Wiederherstellen',
 }
 
 /** Russian dictionary, checked complete against the en key set. */
@@ -449,6 +473,10 @@ export const ru: Record<RewindKey, string> = {
   'edit.working': 'Откат…',
   'edit.confirm.title': 'Откатиться к этому сообщению и изменить его?',
   'edit.confirm.ok': 'Изменить',
+  'button.rewind.title': 'Откат с файлами',
+  'button.rewind.aria': 'Откатить сообщение и восстановить файлы',
+  'edit.inline.title': 'Изменить это сообщение',
+  'edit.inline.restore': 'Восстановить',
 }
 
 /** Brazilian Portuguese dictionary, checked complete against the en key set. */
@@ -512,6 +540,10 @@ export const pt: Record<RewindKey, string> = {
   'edit.working': 'Rebobinando…',
   'edit.confirm.title': 'Rebobinar até esta mensagem e editá-la?',
   'edit.confirm.ok': 'Editar',
+  'button.rewind.title': 'Rebobinar com arquivos',
+  'button.rewind.aria': 'Rebobinar e restaurar arquivos do espaço de trabalho',
+  'edit.inline.title': 'Editar esta mensagem',
+  'edit.inline.restore': 'Restaurar',
 }
 
 /**

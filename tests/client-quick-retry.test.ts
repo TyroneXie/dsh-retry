@@ -102,7 +102,7 @@ describe('quickActionRenderer', () => {
     } as unknown as TakeoverStore
     const renderer = quickActionRenderer(
       (key: string) => key, () => true,
-      () => {}, () => {},
+      () => {}, () => {}, () => {},
       takeover,
     )
     const node = renderer({ sessionId: 's1', seq: 3, text: TEXT })

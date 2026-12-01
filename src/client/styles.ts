@@ -23,7 +23,8 @@ export const CLASS = {
   popoverPrimary: 'dsh-rewind-popover-primary',
   popoverGhost: 'dsh-rewind-popover-ghost',
   guardHint: 'dsh-rewind-guard-hint',
-  editConfirm: 'dsh-rewind-edit-confirm',
+  editPanel: 'dsh-rewind-edit-panel',
+  editArea: 'dsh-rewind-edit-area',
 } as const
 
 /** One injected stylesheet (scoped under `.dsh-rewind-*`). */
