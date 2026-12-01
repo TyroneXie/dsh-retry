@@ -28,6 +28,14 @@ DeepSeek Harness 插件：**每条用户消息一键「从此重试」或「编�
 | 文件还原 | `/rewind` 可选同时还原工作区文件改动 |
 | 安全模型 | 会话日志仅追加标记、从不删改，可审计 |
 
+## 效果预览
+
+每条用户消息的操作行：复制 · **⟳ 从此重试** · **✏ 编辑并重发**
+
+![消息行的两个快捷操作](assets/screenshots/quick-actions.png)
+
+<p align="center"><img src="assets/screenshots/quick-actions-closeup.png" width="260" alt="⟳ 与 ✏ 按钮特写"></p>
+
 ## 安装
 
 **命令行**：

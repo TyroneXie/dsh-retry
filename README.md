@@ -28,6 +28,14 @@ Every user message row carries two quick actions:
 | File restore | `/rewind` can also restore workspace file changes |
 | Safety model | Session log is append-only, auditable, never rewritten |
 
+## Preview
+
+The actions row of every user message: copy · **⟳ retry from here** · **✏ edit and resend**
+
+![The two quick actions on a message row](assets/screenshots/quick-actions.png)
+
+<p align="center"><img src="assets/screenshots/quick-actions-closeup.png" width="260" alt="⟳ and ✏ button close-up"></p>
+
 ## Install
 
 **CLI**:
