@@ -52,13 +52,15 @@ export const en = {
   'cleanup.saveFailed': 'The deployment did not accept these values; they were left for you to correct',
   'cleanup.readonly': 'This deployment stores settings read-only',
   'cleanup.unavailable': 'This plugin is not loaded, so it cannot be configured right now',
-  'button.retry.title': 'Retry from here',
+  'button.retry.title': 'Retry',
   'button.retry.aria': 'Rewind to this message and resend it as-is',
-  'button.edit.title': 'Edit and resend',
+  'button.edit.title': 'Edit',
   'button.edit.aria': 'Edit this message and resend it',
   'edit.placeholder': 'Edit the message, then send',
   'edit.send': 'Send',
   'edit.working': 'Rewinding…',
+  'edit.confirm.title': 'Rewind to this message and edit it?',
+  'edit.confirm.ok': 'Edit',
 } satisfies Record<string, string>
 
 /** The rewind namespace key union. */
@@ -123,13 +125,15 @@ export const zh: Record<RewindKey, string> = {
   'cleanup.saveFailed': '本部署没有接受这些值，已保留供你修改',
   'cleanup.readonly': '本部署的设置为只读',
   'cleanup.unavailable': '该插件当前未加载，暂时无法配置',
-  'button.retry.title': '从此重试',
+  'button.retry.title': '重试',
   'button.retry.aria': '回退到此消息并原样重发',
-  'button.edit.title': '编辑并重发',
+  'button.edit.title': '编辑',
   'button.edit.aria': '编辑这条消息并重发',
   'edit.placeholder': '编辑这条消息，然后发送',
   'edit.send': '发送',
   'edit.working': '回退中…',
+  'edit.confirm.title': '回退到这条消息并编辑？',
+  'edit.confirm.ok': '编辑',
 }
 
 /** Japanese dictionary, checked complete against the en key set. */
@@ -184,13 +188,15 @@ export const ja: Record<RewindKey, string> = {
   'cleanup.saveFailed': 'このデプロイメントでは値が受け付けられませんでした。修正できるよう入力は保持されています',
   'cleanup.readonly': 'このデプロイメントでは設定が読み取り専用です',
   'cleanup.unavailable': 'このプラグインは現在読み込まれていないため、設定できません',
-  'button.retry.title': 'ここから再試行',
+  'button.retry.title': '再試行',
   'button.retry.aria': 'このメッセージまで巻き戻してそのまま再送',
-  'button.edit.title': '編集して再送',
+  'button.edit.title': '編集',
   'button.edit.aria': 'このメッセージを編集して再送',
   'edit.placeholder': 'メッセージを編集して送信',
   'edit.send': '送信',
   'edit.working': '巻き戻し中…',
+  'edit.confirm.title': 'このメッセージまで巻き戻して編集しますか？',
+  'edit.confirm.ok': '編集',
 }
 
 /** Spanish dictionary, checked complete against the en key set. */
@@ -245,13 +251,15 @@ export const es: Record<RewindKey, string> = {
   'cleanup.saveFailed': 'La implementación no aceptó estos valores; se conservaron para que pueda corregirlos',
   'cleanup.readonly': 'Esta implementación guarda la configuración en modo de solo lectura',
   'cleanup.unavailable': 'Este plugin no está cargado, por lo que no se puede configurar ahora',
-  'button.retry.title': 'Reintentar desde aquí',
+  'button.retry.title': 'Reintentar',
   'button.retry.aria': 'Rebobinar a este mensaje y reenviarlo sin cambios',
-  'button.edit.title': 'Editar y reenviar',
+  'button.edit.title': 'Editar',
   'button.edit.aria': 'Editar este mensaje y reenviarlo',
   'edit.placeholder': 'Edita el mensaje y envía',
   'edit.send': 'Enviar',
   'edit.working': 'Rebobinando…',
+  'edit.confirm.title': '¿Rebobinar a este mensaje y editarlo?',
+  'edit.confirm.ok': 'Editar',
 }
 
 /** French dictionary, checked complete against the en key set. */
@@ -306,13 +314,15 @@ export const fr: Record<RewindKey, string> = {
   'cleanup.saveFailed': 'Le déploiement n’a pas accepté ces valeurs ; elles ont été conservées pour que vous puissiez les corriger',
   'cleanup.readonly': 'Ce déploiement enregistre les paramètres en lecture seule',
   'cleanup.unavailable': 'Ce plugin n’est pas chargé, il ne peut donc pas être configuré pour le moment',
-  'button.retry.title': 'Réessayer ici',
+  'button.retry.title': 'Réessayer',
   'button.retry.aria': 'Rembobiner ce message et le renvoyer tel quel',
-  'button.edit.title': 'Modifier et renvoyer',
+  'button.edit.title': 'Modifier',
   'button.edit.aria': 'Modifier ce message et le renvoyer',
   'edit.placeholder': 'Modifiez le message, puis envoyez',
   'edit.send': 'Envoyer',
   'edit.working': 'Rembobinage…',
+  'edit.confirm.title': 'Rembobiner ce message pour le modifier ?',
+  'edit.confirm.ok': 'Modifier',
 }
 
 /** German dictionary, checked complete against the en key set. */
@@ -367,13 +377,15 @@ export const de: Record<RewindKey, string> = {
   'cleanup.saveFailed': 'Die Bereitstellung hat diese Werte nicht übernommen; sie wurden zur Korrektur beibehalten',
   'cleanup.readonly': 'Diese Bereitstellung speichert Einstellungen schreibgeschützt',
   'cleanup.unavailable': 'Dieses Plugin ist nicht geladen und kann daher gerade nicht konfiguriert werden',
-  'button.retry.title': 'Ab hier wiederholen',
+  'button.retry.title': 'Wiederholen',
   'button.retry.aria': 'Zu dieser Nachricht zurücksetzen und sie unverändert erneut senden',
-  'button.edit.title': 'Bearbeiten und erneut senden',
+  'button.edit.title': 'Bearbeiten',
   'button.edit.aria': 'Diese Nachricht bearbeiten und erneut senden',
   'edit.placeholder': 'Nachricht bearbeiten, dann senden',
   'edit.send': 'Senden',
   'edit.working': 'Zurücksetzen…',
+  'edit.confirm.title': 'Zu dieser Nachricht zurückkehren und sie bearbeiten?',
+  'edit.confirm.ok': 'Bearbeiten',
 }
 
 /** Russian dictionary, checked complete against the en key set. */
@@ -428,13 +440,15 @@ export const ru: Record<RewindKey, string> = {
   'cleanup.saveFailed': 'Развёртывание не приняло эти значения; они оставлены для исправления',
   'cleanup.readonly': 'В этом развёртывании настройки доступны только для чтения',
   'cleanup.unavailable': 'Этот плагин не загружен, поэтому сейчас его нельзя настроить',
-  'button.retry.title': 'Повторить отсюда',
+  'button.retry.title': 'Повторить',
   'button.retry.aria': 'Откатиться к этому сообщению и отправить его без изменений',
-  'button.edit.title': 'Изменить и отправить',
+  'button.edit.title': 'Изменить',
   'button.edit.aria': 'Изменить это сообщение и отправить снова',
   'edit.placeholder': 'Измените сообщение и отправьте',
   'edit.send': 'Отправить',
   'edit.working': 'Откат…',
+  'edit.confirm.title': 'Откатиться к этому сообщению и изменить его?',
+  'edit.confirm.ok': 'Изменить',
 }
 
 /** Brazilian Portuguese dictionary, checked complete against the en key set. */
@@ -489,13 +503,15 @@ export const pt: Record<RewindKey, string> = {
   'cleanup.saveFailed': 'A implantação não aceitou estes valores; eles foram mantidos para você corrigir',
   'cleanup.readonly': 'Esta implantação armazena as configurações como somente leitura',
   'cleanup.unavailable': 'Este plugin não está carregado, então não pode ser configurado agora',
-  'button.retry.title': 'Tentar novamente daqui',
+  'button.retry.title': 'Repetir',
   'button.retry.aria': 'Rebobinar até esta mensagem e reenviá-la como está',
-  'button.edit.title': 'Editar e reenviar',
+  'button.edit.title': 'Editar',
   'button.edit.aria': 'Editar esta mensagem e reenviá-la',
   'edit.placeholder': 'Edite a mensagem e envie',
   'edit.send': 'Enviar',
   'edit.working': 'Rebobinando…',
+  'edit.confirm.title': 'Rebobinar até esta mensagem e editá-la?',
+  'edit.confirm.ok': 'Editar',
 }
 
 /**

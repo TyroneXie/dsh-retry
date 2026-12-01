@@ -35,6 +35,7 @@ import { installRowAction, type RowAction, type SlotLedger } from './mount.tsx'
 import { quickActionRenderer } from './quick-actions.tsx'
 import { createPendingBridge } from './pending-mount.tsx'
 import { composerSurface, isRewindInertSession, runRewindAndFill, writeComposer } from './rewind-flow.ts'
+import { closeEditConfirm, openEditConfirm } from './edit-confirm.ts'
 import type { MessageImageRef } from './hidden.ts'
 import { createCommandFace } from './command-takeover.ts'
 import { CommandConflicts } from './command-conflicts.ts'
@@ -519,6 +520,7 @@ export function apply(ctx: ClientContext): void {
     const retryRow = (row: RowAction, _anchor: HTMLElement): void => {
       const face = sessionOf(row.sessionId)
       if (face === undefined) return
+      closeEditConfirm()
       void runRewindAndFill(face, row.seq, 'conversation', isMainViewSession, setComposerText, restoreImages, code => t(contractErrorKey(code)), {
         afterFill: filled => {
           if (!filled) return
@@ -532,16 +534,22 @@ export function apply(ctx: ClientContext): void {
     }
 
     /**
-    /**
-     * Edit-and-resend, the plugin's classic flow: rewind to the row, put its
-     * text (and images) back into the composer, and hand the keyboard over —
-     * the user edits and sends from the input box themselves.
+     * Edit: ask first (Cancel restores nothing), then rewind to the row,
+     * put its text (and images) back into the composer, and hand the
+     * keyboard over — the user edits and sends from the input box.
      */
-    const editRow = (row: RowAction, _anchor: HTMLElement): void => {
+    const editRow = (row: RowAction, anchor: HTMLElement): void => {
       const face = sessionOf(row.sessionId)
       if (face === undefined) return
-      void runRewindAndFill(face, row.seq, 'conversation', isMainViewSession, setComposerText, restoreImages, code => t(contractErrorKey(code)), {
-        afterFill: () => { focusComposer(row.sessionId) },
+      openEditConfirm({
+        text: row.text,
+        t,
+        anchor,
+        onConfirm: () => {
+          void runRewindAndFill(face, row.seq, 'conversation', isMainViewSession, setComposerText, restoreImages, code => t(contractErrorKey(code)), {
+            afterFill: () => { focusComposer(row.sessionId) },
+          })
+        },
       })
     }
 
