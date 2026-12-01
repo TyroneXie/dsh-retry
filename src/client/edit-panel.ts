@@ -84,7 +84,7 @@ export function openEditPanel(options: EditPanelOptions): void {
   textarea.className = CLASS.editArea
   textarea.value = options.text
   textarea.placeholder = t('edit.placeholder')
-  textarea.rows = Math.min(10, Math.max(3, options.text.split('\n').length + 1))
+  textarea.rows = Math.min(14, Math.max(5, options.text.split('\n').length + 2))
 
   const actions = document.createElement('div')
   actions.className = CLASS.popoverActions
@@ -123,8 +123,12 @@ export function openEditPanel(options: EditPanelOptions): void {
     const gap = 6
     let top = rect.bottom + gap
     if (top + height > window.innerHeight - 12) top = Math.max(12, rect.top - gap - height)
-    const maxLeft = Math.max(12, window.innerWidth - width - 12)
-    const left = Math.min(Math.max(12, rect.left), maxLeft)
+    // Codex-like placement: under the row, right edge aligned with the row's
+    // right edge when that fits, otherwise clamped into the viewport.
+    const rightAligned = rect.right - width
+    const left = rightAligned >= 12 && rightAligned + width <= window.innerWidth - 12
+      ? rightAligned
+      : Math.min(Math.max(12, rect.right - width), Math.max(12, window.innerWidth - width - 12))
     root.style.top = `${Math.round(top)}px`
     root.style.left = `${Math.round(left)}px`
     root.style.visibility = 'visible'
