@@ -117,24 +117,35 @@ export function openEditPanel(options: EditPanelOptions): void {
   root.style.visibility = 'hidden'
   requestAnimationFrame(() => {
     if (refs === undefined || refs.root !== root) return
+    // Codex placement: the panel spans the message row's content column —
+    // same left edge, same width — sitting directly under the message text.
+    // The row is the anchor's message container inside the conversation root;
+    // the column width comes from that row's box, clamped to the viewport.
     const rect = options.anchor.getBoundingClientRect()
+    const row = options.anchor.closest<HTMLElement>('[data-conversation-session]')
+    const viewportInset = 12
+    // Prefer the row's content box; fall back to a comfortable fixed width.
+    const rowRect = row?.getBoundingClientRect()
+    let left = Math.max(viewportInset, rowRect?.left ?? rect.left)
+    let width = Math.min(
+      Math.max(360, rowRect?.width ?? rect.width),
+      window.innerWidth - viewportInset * 2,
+    )
+    if (left + width > window.innerWidth - viewportInset) {
+      width = window.innerWidth - viewportInset - left
+    }
     const height = root.offsetHeight
-    const width = root.offsetWidth
     const gap = 6
     let top = rect.bottom + gap
-    if (top + height > window.innerHeight - 12) top = Math.max(12, rect.top - gap - height)
-    // Codex-like placement: under the row, right edge aligned with the row's
-    // right edge when that fits, otherwise clamped into the viewport.
-    const rightAligned = rect.right - width
-    const left = rightAligned >= 12 && rightAligned + width <= window.innerWidth - 12
-      ? rightAligned
-      : Math.min(Math.max(12, rect.right - width), Math.max(12, window.innerWidth - width - 12))
+    if (top + height > window.innerHeight - viewportInset) {
+      top = Math.max(viewportInset, rect.top - gap - height)
+    }
     root.style.top = `${Math.round(top)}px`
     root.style.left = `${Math.round(left)}px`
+    root.style.width = `${Math.round(width)}px`
     root.style.visibility = 'visible'
     textarea.focus()
     textarea.setSelectionRange(textarea.value.length, textarea.value.length)
-    // Gecko fallback: keep the panel inside the viewport after layout.
-    rewindLog.debug('edit', 'edit panel opened')
+    rewindLog.debug('edit', 'edit panel opened', { width, left, top })
   })
 }

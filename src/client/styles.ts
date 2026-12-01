@@ -325,7 +325,7 @@ export const STYLE = `
   display: flex;
   flex-direction: column;
   gap: 12px;
-  width: min(720px, calc(100vw - 48px));
+  /* Width is set by JS to the message row's content width. */
   padding: 14px;
   border-radius: var(--dsw-radius-lg, 12px);
   background: var(--dsw-specific-menu, var(--dsw-alias-bg-layer-3));
