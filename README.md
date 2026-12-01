@@ -4,8 +4,8 @@ DeepSeek Harness plugin: **in-window conversation rewind to any earlier user mes
 
 English | [中文](README.zh.md)
 
-[![npm version](https://img.shields.io/npm/v/dsh-retry-plugin.svg)](https://www.npmjs.com/package/dsh-rewind-plugin)
-[![npm downloads](https://img.shields.io/npm/dt/dsh-retry-plugin.svg)](https://www.npmjs.com/package/dsh-rewind-plugin)
+[![npm version](https://img.shields.io/npm/v/dsh-retry.svg)](https://www.npmjs.com/package/dsh-rewind-plugin)
+[![npm downloads](https://img.shields.io/npm/dt/dsh-retry.svg)](https://www.npmjs.com/package/dsh-rewind-plugin)
 [![tests](https://img.shields.io/endpoint?url=https%3A%2F%2Fgist.githubusercontent.com%2FSiriLee%2Fdb3b9260351c2b26eb3d201c2ed29df1%2Fraw%2Fbadge.json)](https://github.com/TyroneXie/dsh-retry/actions/workflows/ci.yml)
 
 ![Rewind to an earlier message, with optional file restore](docs/preview.svg)
@@ -36,17 +36,17 @@ Every user message carries a **↶ rewind** button in its action row. Clicking i
 **Command line**:
 
 ```sh
-dsh plugin --profile <name> add dsh-retry-plugin
+dsh plugin --profile <name> add dsh-retry
 ```
 
-**Graphical interface**: the **Plugins** page → **Add plugin** → enter `dsh-retry-plugin` → install.
+**Graphical interface**: the **Plugins** page → **Add plugin** → enter `dsh-retry` → install.
 
-<img src="assets/screenshots/add-plugin.png" width="600" alt="Add plugin dialog: enter dsh-retry-plugin in the field"><br>
+<img src="assets/screenshots/add-plugin.png" width="600" alt="Add plugin dialog: enter dsh-retry in the field"><br>
 
 The default install is built for the latest stable DSH release. If you are on a different DSH version, find a matching one in [Releases](https://github.com/TyroneXie/dsh-retry/releases).
 
 > [!WARNING]
-> The npm name `dsh-rewind` belongs to another author's package — install with `dsh-retry-plugin`.
+> The npm name `dsh-rewind` belongs to another author's package — install with `dsh-retry`.
 
 ## Usage
 
@@ -80,7 +80,7 @@ The **Snapshot auto-cleanup** feature (off by default) deletes the snapshot dire
 
 ```sh
 # Uninstall the plugin
-dsh plugin --profile <name> remove dsh-retry-plugin
+dsh plugin --profile <name> remove dsh-retry
 
 # To also delete local data
 rm -rf <dsh home>/rewind-snapshots

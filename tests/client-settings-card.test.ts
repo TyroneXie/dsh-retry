@@ -291,7 +291,7 @@ describe('client constants and labels', () => {
     const pkg = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8')) as { name: string }
     expect(SETTINGS_ENTRY_ID).toBe(pkg.name)
     expect(SETTINGS_ENTRY_ID).toBe(PLUGIN_PACKAGE)
-    expect(SETTINGS_ENTRY_ID).toBe('dsh-retry-plugin')
+    expect(SETTINGS_ENTRY_ID).toBe('dsh-retry')
   })
 
   it('pins the placeholder default the host schema applies', () => {

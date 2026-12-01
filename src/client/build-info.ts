@@ -32,7 +32,7 @@ export const PLUGIN_VERSION: string =
  * `plugins.bundle.config` key and the `<style data-plugin>` tag; a test pins
  * it to `package.json`.
  */
-export const PLUGIN_PACKAGE = 'dsh-retry-plugin'
+export const PLUGIN_PACKAGE = 'dsh-retry'
 
 /** Short content hash of the client source, for stale-bundle detection. */
 export const BUILD_HASH: string =

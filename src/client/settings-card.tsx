@@ -32,7 +32,7 @@ export const CARD_LOCALE_NS = 'rewind'
  * The plugin entry whose form this is: the bundle's package name, which is the
  * profile entry id the host addresses the configuration by.
  */
-export const SETTINGS_ENTRY_ID = 'dsh-retry-plugin'
+export const SETTINGS_ENTRY_ID = 'dsh-retry'
 
 /** The default max age; an empty numeric draft means "use this". */
 export const DEFAULT_MAX_AGE_DAYS = 30
