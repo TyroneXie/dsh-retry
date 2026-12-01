@@ -248,7 +248,9 @@ export function apply(ctx: ClientContext): void {
           // it structurally and report availability.
           const face = input.for(scope) as { submit?(mode?: unknown, source?: unknown): void }
           if (typeof face.submit !== 'function') return false
-          face.submit('default', 'click')
+          // The shell's own send action is submit() — mode defaults to 'queue',
+          // exactly what plain Enter does.
+          face.submit()
           return true
         },
       }
