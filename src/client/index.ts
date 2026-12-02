@@ -13,7 +13,6 @@
 
 import type { ISessions, SessionFace } from '@deepseek-ai/dsh-api-session-controller/client'
 import type { SessionId } from '@deepseek-ai/dsh-session/types'
-import type { CommandContribution, CommandUiContract, PopupSelectSpec } from '@deepseek-ai/dsh-client-ui-commands/client'
 // Type-only: the React element the slot component returns (the settings card).
 import type { ReactNode } from 'react'
 // Type-only: the per-entry configuration form (`ctx.configForms`) the settings
@@ -25,27 +24,19 @@ import type {} from '@deepseek-ai/dsh-client-locale/client'
 // removed `SessionListState.current`, so main-view ownership is read from the
 // label the ui-session plugin contributes to `SessionReferenceSourceMap`).
 import type {} from '@deepseek-ai/dsh-client-ui-session/client'
-import {
-  rewindOptionsFromCandidates,
-  type RewindCandidate,
-} from './candidates.ts'
 import { closePopover, openPopover } from './popover.ts'
 import { installChatViewVisibility } from './visibility.ts'
 import { installRowAction, type RowAction, type SlotLedger } from './mount.tsx'
 import { quickActionRenderer } from './quick-actions.tsx'
 import { createPendingBridge } from './pending-mount.tsx'
-import { composerSurface, isRewindInertSession, runRewindAndFill, writeComposer } from './rewind-flow.ts'
+import { isRewindInertSession, runRewindAndFill, writeComposer } from './rewind-flow.ts'
 import { closeEditConfirm, openEditConfirm } from './edit-confirm.ts'
 import type { MessageImageRef } from './hidden.ts'
-import { createCommandFace } from './command-takeover.ts'
-import { CommandConflicts } from './command-conflicts.ts'
-import { REWIND, REWIND_COMMANDS, type RewindCommand } from './command-names.ts'
-import { candidatesOverApi, previewOverApi } from './host-api.ts'
+import { previewOverApi } from './host-api.ts'
 import { contractErrorKey } from './errors.ts'
 import { createButtonFace } from './button-face.ts'
 import { createTakeoverStore, type UiOwner } from './claim.ts'
 import type { RewindFace } from './face.ts'
-import { RewindIcon } from './icon.tsx'
 import { rewindLog } from './log.ts'
 import { BUILD_HASH, PLUGIN_PACKAGE, PLUGIN_VERSION } from './build-info.ts'
 import { CLIENT_DICTS } from './locales.ts'
@@ -118,17 +109,6 @@ export interface ClientContext {
   provide(name: string, value?: unknown): unknown
   /** Per-entry configuration forms (this bundle's own entry included). */
   configForms: { get<T>(entryId: string): ConfigForm<T> }
-}
-
-/** Client Remote face: one Session's Host catalog plus its invalidation events. */
-interface RemoteFace {
-  commands: {
-    list(sessionId: string): Promise<
-      | { ok: true; value: readonly { name: string }[] }
-      | { ok: false; error: unknown }
-    >
-  }
-  $on(event: string, listener: (payload?: unknown) => void): () => void
 }
 
 /**
@@ -391,125 +371,17 @@ export function apply(ctx: ClientContext): void {
       rewindLog.error('settings', 'settings card register failed', error)
     }
 
-    // ---- /rewind and /undo client commands ----
-    // A bare invocation opens the harness popupSelect; a third-party UI can
-    // take the face over through `ctx.dshRewind` (see command-takeover.ts).
-    const commandUi = ctx.get('commandUi') as CommandUiContract
+    // ---- per-message quick actions (a child of the official actions row) ----
+    // The /rewind and /undo commands were removed: the two row actions cover
+    // both conversation-only and conversation+files rewinds.
 
     /**
-     * Whether a session may be rewound: bound, and not a direct subagent. The
-     * command stays available with no candidates so its picker can open empty.
+     * Whether a session may be rewound: bound, and not a direct subagent.
      */
     const canRewindIn = (sessionId: string): boolean => {
       const face = sessionOf(sessionId)
       return face !== undefined && !isRewindInertSession(face.getSnapshot())
     }
-
-    // A Host command owns its name. Read the Session's Host catalog at open /
-    // preset switch and keep the same-name contribution out of the menu while
-    // that name is owned. The snapshot starts optimistic and is only replaced
-    // by a completed read.
-    const remote = ctx.get('remote') as RemoteFace | undefined
-    const readHostCommands = async (sessionId: string): Promise<readonly string[] | undefined> => {
-      if (remote === undefined) return undefined
-      for (let attempt = 1; attempt <= 3; attempt += 1) {
-        try {
-          return await ctx.sessions.using(sessionId as SessionId, { source: 'dshRewindCommands' }, async () => {
-            const result = await remote.commands.list(sessionId)
-            if (!result.ok) throw new Error(`command.list failed: ${String(result.error)}`)
-            return result.value.map(command => command.name)
-          })
-        } catch (error) {
-          if (attempt === 3) {
-            rewindLog.warn('conflicts', 'host command catalog unavailable', {
-              sessionId,
-              error: error instanceof Error ? error.message : String(error),
-            })
-            return undefined
-          }
-          await new Promise(resolve => { setTimeout(resolve, 250 * attempt) })
-        }
-      }
-      return undefined
-    }
-    const conflicts = new CommandConflicts(readHostCommands)
-    let current: string | undefined
-    const syncSession = (): void => {
-      const { ids, byId } = ctx.sessions.list.getSnapshot()
-      const sessionId = ids.find(id => (byId[id]?.retainedBy.mainView ?? 0) > 0)
-      if (sessionId === undefined || sessionId === current) return
-      current = sessionId
-      void conflicts.check(sessionId)
-    }
-    yield ctx.sessions.list.subscribe(syncSession)
-    syncSession()
-    yield ctx.on('connection/reset', () => { if (current !== undefined) void conflicts.check(current) })
-    if (remote !== undefined) {
-      yield remote.$on('agent-preset/selected', (sessionId) => {
-        if (current !== undefined && String(sessionId) === current) void conflicts.check(current)
-      })
-    }
-
-    /** Internal host candidate read for the picker. */
-    const hostCandidates = new Map<string, readonly RewindCandidate[]>()
-    const fetchHostCandidates = async (face: SessionFace): Promise<readonly RewindCandidate[]> => {
-      const cached = hostCandidates.get(face.sessionId)
-      const next = await candidatesOverApi(face.sessionId)
-      if (next === undefined) return cached ?? []
-      hostCandidates.set(face.sessionId, next)
-      return next
-    }
-
-    /** The composer card the mode popover anchors to. */
-    const composerAnchor = (sessionId: string): HTMLElement => {
-      const surface = composerSurface(sessionId)
-      const card = surface?.closest<HTMLElement>('[data-composer-card]')
-      return card ?? surface ?? document.body
-    }
-
-    // The popup shared by `/rewind` and its alias `/undo`.
-    const rewindPopupSpec: PopupSelectSpec = {
-      kind: 'popupSelect',
-      options: async session => {
-        const face = sessionOf(session.sessionId)
-        return face === undefined ? [] : rewindOptionsFromCandidates(await fetchHostCandidates(face), t)
-      },
-      onSelect: (option, session) => {
-        const face = sessionOf(session.sessionId)
-        if (face === undefined) return
-        const candidate = hostCandidates.get(face.sessionId)?.find(candidate => candidate.seq === Number(option.id))
-        if (candidate === undefined) return
-        openPopover({
-          session: face,
-          seq: candidate.seq,
-          preview: candidate.preview,
-          anchor: composerAnchor(face.sessionId),
-          t,
-          checkpointingEnabled: checkpointingEnabled(),
-          previewCall: previewOverApi,
-          focusComposer,
-          onRewind: mode => { void runRewindAndFill(face, candidate.seq, mode, isMainViewSession, setComposerText, restoreImages, code => t(contractErrorKey(code))) },
-        })
-      },
-    }
-
-    /** One client command per name; both share the picker. */
-    const commandContribution = (name: RewindCommand): CommandContribution => ({
-      name,
-      label: () => t(name === REWIND ? 'command.rewindLabel' : 'command.undoLabel'),
-      description: () => t(name === REWIND ? 'command.description' : 'command.undoDescription'),
-      icon: RewindIcon,
-      available: session => canRewindIn(session.sessionId) && conflicts.allows(name),
-      ui: rewindPopupSpec,
-    })
-
-    const commandFace = createCommandFace({
-      contributions: REWIND_COMMANDS.map(name => commandContribution(name)),
-      register: contribution => commandUi.register(contribution),
-      dismiss: name => { commandUi.dismiss(name) },
-      readOwner,
-    })
-    ctx.effect(() => () => commandFace.dispose(), 'dsh-rewind command face')
 
     // ---- per-message rewind action (a child of the official actions row) ----
     /**
@@ -614,7 +486,7 @@ export function apply(ctx: ClientContext): void {
     })
     ctx.effect(() => () => buttons.dispose(), 'dsh-rewind button face')
     try {
-      const face: RewindFace = { ...commandFace.service, buttons: buttons.service }
+      const face: RewindFace = { buttons: buttons.service }
       ctx.provide('dshRewind', face)
     } catch (error) {
       // Another copy of this bundle already owns the page-level services. The

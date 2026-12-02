@@ -21,7 +21,6 @@ import type { SessionFace } from '@deepseek-ai/dsh-api-session-controller/client
 ;(globalThis as unknown as { IS_REACT_ACT_ENVIRONMENT: boolean }).IS_REACT_ACT_ENVIRONMENT = true
 
 import { apply, inject, type ClientContext } from '../src/client/index.ts'
-import { REWIND, UNDO } from '../src/client/command-names.ts'
 import type { RewindFace } from '../src/client/face.ts'
 import { closePopover, openPopover, type PopoverOptions } from '../src/client/popover.ts'
 import { isRewindInertSession } from '../src/client/rewind-flow.ts'
@@ -227,7 +226,7 @@ describe('client plugin lifecycle', () => {
     expect(inject).toContain('remote.commands')
   })
 
-  it('registers the configuration card, the pending bridge and both client commands', () => {
+  it('registers the configuration card, the pending bridge and no client commands', () => {
     const mounted = mountClient()
     apply(mounted.ctx)
     // The durable action is not a slot entry (it lives in the official rows via
@@ -237,21 +236,10 @@ describe('client plugin lifecycle', () => {
       .toEqual(['plugins.bundle.config', 'conversation.session.header.actions'])
     expect(mounted.slotEntries[0]?.key).toBe('dsh-retry')
     expect(mounted.slotEntries[1]?.id).toBe('dsh-rewind-pending')
-    expect([...mounted.registered].sort()).toEqual(['rewind', 'undo'])
+    expect(mounted.registered).toEqual([])
     mounted.dispose()
   })
 
-  it('exposes the takeover service over the commands apply registered', async () => {
-    const mounted = mountClient()
-    apply(mounted.ctx)
-    const face = mounted.provided['dshRewind'] as RewindFace
-    const permission = await face.commands.takeover()
-    expect(permission).not.toBeNull()
-    expect(mounted.registered).toEqual([])
-    permission!.dispose()
-    expect([...mounted.registered].sort()).toEqual(['rewind', 'undo'])
-    mounted.dispose()
-  })
 
   it('exposes the button takeover service and restores the trigger', () => {
     const mounted = mountClient()
@@ -268,70 +256,6 @@ describe('client plugin lifecycle', () => {
 
     // No session is bound in this harness, so the panel entry refuses.
     expect(face.buttons.open({ sessionId: 's1', seq: 1, anchor: document.body })).toBe(false)
-    mounted.dispose()
-  })
-
-  it('keeps the command available for a bound session with no candidates', () => {
-    const mounted = mountClient()
-    const sessions = mounted.ctx.sessions as unknown as { binding: (id: string) => unknown }
-    sessions.binding = id => id === 's1' ? { session: fakeSession() } : undefined
-    apply(mounted.ctx)
-    const rewind = mounted.contribution('rewind')!
-    // No candidates is not "unavailable": the picker opens its empty panel.
-    expect(rewind.available({ sessionId: 's1' })).toBe(true)
-    expect(rewind.available({ sessionId: 'missing' })).toBe(false)
-    sessions.binding = () => ({ session: { sessionId: 's1', getSnapshot: () => ({ subagent: { address: { mode: 'continuable' } } }) } })
-    expect(rewind.available({ sessionId: 's1' })).toBe(false)
-    mounted.dispose()
-  })
-
-  it('hides a host-owned name after the session check', async () => {
-    const mounted = mountClient([], { hostCommands: [REWIND] })
-    const sessions = mounted.ctx.sessions as unknown as {
-      binding: (id: string) => unknown
-      list: { getSnapshot: () => unknown }
-    }
-    sessions.binding = id => id === 's1' ? { session: fakeSession() } : undefined
-    sessions.list.getSnapshot = () => ({ ids: ['s1'], byId: { s1: { retainedBy: { mainView: 1 } } }, phase: 'ready' })
-    apply(mounted.ctx)
-    const rewind = mounted.contribution(REWIND)!
-    const undo = mounted.contribution(UNDO)!
-    await new Promise(resolve => { setTimeout(resolve, 0) })
-    expect(rewind.available({ sessionId: 's1' })).toBe(false)
-    expect(undo.available({ sessionId: 's1' })).toBe(true)
-    mounted.dispose()
-  })
-
-  it('keeps mounting when one client command registration is refused', () => {
-    // `register` throws when the name is already owned — another plugin may have
-    // registered a `/rewind` contribution — so the refused name must cost that
-    // picker only, never the other name, and never the row action.
-    const attempted: string[] = []
-    const accepted: string[] = []
-    const conflict = {
-      register: (contribution: FakeContribution) => {
-        attempted.push(contribution.name)
-        if (contribution.name === 'rewind') throw new Error('command already registered')
-        accepted.push(contribution.name)
-        return () => {}
-      },
-      dismiss: () => {},
-    }
-    const officialUser = (): null => null
-    const nodes: FakeNodeEntry[] = [{ component: officialUser, options: { key: 'user' } }]
-    const mounted = mountClient(nodes, { commandUi: conflict })
-    expect(() => { apply(mounted.ctx) }).not.toThrow()
-    expect([...attempted].sort()).toEqual(['rewind', 'undo'])
-    expect(accepted).toEqual(['undo'])
-    // One refused registration must not stop the row takeover that follows.
-    expect(nodes[0]!.component).not.toBe(officialUser)
-    expect(mounted.slotEntries.map(entry => entry.name)).toEqual(
-      expect.arrayContaining([
-        'plugins.bundle.config',
-        'conversation.chat.node',
-        'conversation.session.header.actions',
-      ]),
-    )
     mounted.dispose()
   })
 
@@ -355,21 +279,6 @@ describe('client plugin lifecycle', () => {
     mounted.dispose()
     expect(nodes[0]!.component).toBe(officialUser)
     expect(nodes[2]!.component).toBe(officialSteering)
-  })
-
-  it('keeps the rest of the plugin alive when the Chat-row ledger throws', () => {
-    // The action mount is the only surface allowed to fail on its own: a ledger
-    // whose shape drifted must cost the button, not the commands or the
-    // visibility layer.
-    const mounted = mountClient()
-    ;(mounted.ctx.slots as { entries: () => never }).entries = () => {
-      throw new Error('ledger shape drift')
-    }
-    vi.spyOn(console, 'error').mockReturnValue(undefined)
-    expect(() => { apply(mounted.ctx) }).not.toThrow()
-    expect([...mounted.registered].sort()).toEqual(['rewind', 'undo'])
-    expect(document.head.querySelector('style[data-plugin="dsh-retry"]')).not.toBeNull()
-    mounted.dispose()
   })
 
   it('renders the two quick actions for the row that owns them', () => {
