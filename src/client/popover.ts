@@ -487,8 +487,6 @@ export function openPopover(opts: PopoverOptions): void {
   }
   if (step === 'impact') renderImpact()
   else renderModes()
-  if (initialStep === 'impact') renderImpact()
-  else renderModes()
   const shell = mountShell(root, anchor, onKeyDown, opts.placement ?? 'above')
   recheck = shell.recheck
   popoverEl = root
