@@ -372,7 +372,7 @@ describe('client plugin lifecycle', () => {
     mounted.dispose()
   })
 
-  it('renders the three quick actions for the row that owns them', () => {
+  it('renders the two quick actions for the row that owns them', () => {
     // The end-to-end wiring of the new surface: takeover -> render -> the
     // retry and edit actions, gated by eligibility.
     vi.spyOn(console, 'warn').mockReturnValue(undefined)
@@ -387,10 +387,9 @@ describe('client plugin lifecycle', () => {
     const root = createRoot(container)
     act(() => { root.render(createElement(nodes[0]!.component as () => ReactNode, ROW_PROPS)) })
     const actions = container.querySelectorAll<HTMLButtonElement>('button.dsh-rewind-action')
-    expect(actions.length).toBe(3)
+    expect(actions.length).toBe(2)
     expect(actions[0]!.getAttribute('aria-label')).toBe('button.retry.aria')
     expect(actions[1]!.getAttribute('aria-label')).toBe('button.edit.aria')
-    expect(actions[2]!.getAttribute('aria-label')).toBe('button.rewind.aria')
 
     act(() => { root.unmount() })
     mounted.dispose()

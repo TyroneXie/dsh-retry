@@ -65,6 +65,10 @@ export const en = {
   'button.rewind.aria': 'Rewind this message and restore workspace files',
   'edit.inline.title': 'Edit this message',
   'edit.inline.restore': 'Restore',
+  'edit.option.edit': 'Edit & resend',
+  'edit.option.edit.hint': 'Rewind to this message; text and images return to the composer; files untouched',
+  'edit.option.rewind': 'Rewind & restore files',
+  'edit.option.rewind.hint': 'The same, plus restoring workspace files (shows the impact list first)',
 } satisfies Record<string, string>
 
 /** The rewind namespace key union. */
@@ -142,6 +146,10 @@ export const zh: Record<RewindKey, string> = {
   'button.rewind.aria': '回退此消息并还原工作区文件',
   'edit.inline.title': '编辑这条消息',
   'edit.inline.restore': '还原',
+  'edit.option.edit': '编辑重发',
+  'edit.option.edit.hint': '回退到这条消息；原文和图片回到输入框；文件不动',
+  'edit.option.rewind': '回退并还原文件',
+  'edit.option.rewind.hint': '同上，还会还原工作区文件（先展示影响清单）',
 }
 
 /** Japanese dictionary, checked complete against the en key set. */
@@ -209,6 +217,10 @@ export const ja: Record<RewindKey, string> = {
   'button.rewind.aria': 'このメッセージを巻き戻しファイルを復元',
   'edit.inline.title': 'このメッセージを編集',
   'edit.inline.restore': '復元',
+  'edit.option.edit': '編集して再送',
+  'edit.option.edit.hint': 'このメッセージまで巻き戻し、本文と画像を入力欄へ。ファイルは変更しません',
+  'edit.option.rewind': '巻き戻してファイル復元',
+  'edit.option.rewind.hint': '同様に、さらにワークスペースのファイルを復元します（影響リストを表示）',
 }
 
 /** Spanish dictionary, checked complete against the en key set. */
@@ -276,6 +288,10 @@ export const es: Record<RewindKey, string> = {
   'button.rewind.aria': 'Rebobinar y restaurar archivos del espacio de trabajo',
   'edit.inline.title': 'Editar este mensaje',
   'edit.inline.restore': 'Restaurar',
+  'edit.option.edit': 'Editar y reenviar',
+  'edit.option.edit.hint': 'Rebobina a este mensaje; texto e imágenes vuelven al compositor; archivos intactos',
+  'edit.option.rewind': 'Rebobinar y restaurar archivos',
+  'edit.option.rewind.hint': 'Igual, además restaura los archivos (muestra la lista de impacto)',
 }
 
 /** French dictionary, checked complete against the en key set. */
@@ -343,6 +359,10 @@ export const fr: Record<RewindKey, string> = {
   'button.rewind.aria': 'Rembobiner et restaurer les fichiers du projet',
   'edit.inline.title': 'Modifier ce message',
   'edit.inline.restore': 'Restaurer',
+  'edit.option.edit': 'Modifier et renvoyer',
+  'edit.option.edit.hint': 'Rembobine à ce message ; texte et images reviennent dans le champ ; fichiers intacts',
+  'edit.option.rewind': 'Rembobiner et restaurer les fichiers',
+  'edit.option.rewind.hint': 'Idem, restaure aussi les fichiers (liste dimpact affichée)',
 }
 
 /** German dictionary, checked complete against the en key set. */
@@ -410,6 +430,10 @@ export const de: Record<RewindKey, string> = {
   'button.rewind.aria': 'Nachricht zurücksetzen und Arbeitsdateien wiederherstellen',
   'edit.inline.title': 'Diese Nachricht bearbeiten',
   'edit.inline.restore': 'Wiederherstellen',
+  'edit.option.edit': 'Bearbeiten und erneut senden',
+  'edit.option.edit.hint': 'Zu dieser Nachricht zurück; Text und Bilder zurück im Eingabefeld; Dateien unverändert',
+  'edit.option.rewind': 'Zurücksetzen und Dateien wiederherstellen',
+  'edit.option.rewind.hint': 'Wie oben, stellt zusätzlich Dateien wieder her (zeigt Einflussliste)',
 }
 
 /** Russian dictionary, checked complete against the en key set. */
@@ -477,6 +501,10 @@ export const ru: Record<RewindKey, string> = {
   'button.rewind.aria': 'Откатить сообщение и восстановить файлы',
   'edit.inline.title': 'Изменить это сообщение',
   'edit.inline.restore': 'Восстановить',
+  'edit.option.edit': 'Изменить и отправить',
+  'edit.option.edit.hint': 'Откат к этому сообщению; текст и изображения вернутся в поле ввода; файлы без изменений',
+  'edit.option.rewind': 'Откат и восстановление файлов',
+  'edit.option.rewind.hint': 'То же + восстановление файлов (сначала список изменений)',
 }
 
 /** Brazilian Portuguese dictionary, checked complete against the en key set. */
@@ -544,6 +572,10 @@ export const pt: Record<RewindKey, string> = {
   'button.rewind.aria': 'Rebobinar e restaurar arquivos do espaço de trabalho',
   'edit.inline.title': 'Editar esta mensagem',
   'edit.inline.restore': 'Restaurar',
+  'edit.option.edit': 'Editar e reenviar',
+  'edit.option.edit.hint': 'Rebobina até esta mensagem; texto e imagens voltam ao campo; arquivos intactos',
+  'edit.option.rewind': 'Rebobinar e restaurar arquivos',
+  'edit.option.rewind.hint': 'O mesmo, além de restaurar arquivos (mostra a lista de impacto)',
 }
 
 /**

@@ -25,6 +25,8 @@ export const CLASS = {
   guardHint: 'dsh-rewind-guard-hint',
   editPanel: 'dsh-rewind-edit-panel',
   editArea: 'dsh-rewind-edit-area',
+  editConfirm: 'dsh-rewind-edit-confirm',
+  editConfirmChoices: 'dsh-rewind-edit-confirm-choices',
 } as const
 
 /** One injected stylesheet (scoped under `.dsh-rewind-*`). */
@@ -331,5 +333,31 @@ export const STYLE = `
 .dsh-rewind-edit-confirm .dsh-rewind-popover-target {
   max-height: 96px;
   overflow-y: auto;
+}
+
+/* The edit confirmation card: Cancel on the left, two stacked choices on the right. */
+.dsh-rewind-edit-confirm {
+  width: min(420px, calc(100vw - 24px));
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 12px;
+}
+.dsh-rewind-edit-confirm > .dsh-rewind-popover-ghost {
+  flex: none;
+}
+.dsh-rewind-edit-confirm-choices {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.dsh-rewind-edit-confirm-choices .dsh-rewind-popover-option {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  text-align: left;
 }
 `
