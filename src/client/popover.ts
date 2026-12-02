@@ -518,11 +518,13 @@ export function openPopover(opts: PopoverOptions): void {
         message: outcome?.kind === 'error' ? t(contractErrorKey(outcome.code)) : 'preview request timed out',
       }
     }
-    renderModes()
+    // Only settle the modes step if the user is still on it: an initialStep
+    // 'impact' render must not be clobbered by the background probe.
+    if (step === 'modes') renderModes()
   })().catch((error: unknown) => {
     // An unexpected fault must settle the step AND leave a console trace.
     rewindLog.error('preview', 'mode probe failed', error)
     bothState = { state: 'error', message: 'unexpected error' }
-    renderModes()
+    if (step === 'modes') renderModes()
   })
 }
