@@ -154,6 +154,12 @@ export async function runRewindAndFill(
     readonly draftText?: string,
     /** Post-refill callback; `filled` is whether the text refill applied. */
     readonly afterFill?: (filled: boolean) => void,
+    /**
+     * Deliver the withdrawn content straight from the host instead of refilling the
+     * composer. Nothing touches the input box, so the page never jumps and images
+     * never re-upload.
+     */
+    readonly resend?: boolean,
   },
 ): Promise<void> {
   const textOfFailure = (code: string): string => failureText?.(code) ?? code
@@ -169,7 +175,8 @@ export async function runRewindAndFill(
     return
   }
   const withdraw = preview.value.withdraw
-  const result = await commitOverApi(session.sessionId, seq, preview.value.headSeq, mode)
+  const resend = options?.resend === true
+  const result = await commitOverApi(session.sessionId, seq, preview.value.headSeq, mode, resend)
   if (result === null) {
     rewindLog.warn('refill', `commit request timed out for @${seq}`)
     showHint(session.sessionId, textOfFailure('internal'))
@@ -186,6 +193,13 @@ export async function runRewindAndFill(
   // The user may have switched sessions while the commit ran — fill only the
   // composer of the session the rewind actually happened in.
   if (!isMainViewSession(session.sessionId)) return
+  // A host-side resend already delivered the message: the composer must stay
+  // untouched, images included — restoring them here would leave a stray
+  // attachment draft behind.
+  if (resend) {
+    options?.afterFill?.(true)
+    return
+  }
   // Restore the withdrawn message's images FIRST: adding draft attachments
   // never clobbers an in-progress draft, so this is NOT gated by the
   // empty-composer guard below. Best-effort — a restore failure leaves the text

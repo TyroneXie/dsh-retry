@@ -226,6 +226,16 @@ function withdrawOf(session: Session, targetSeq: number): Withdraw {
   }
 }
 
+/** Build the delivered user message from the withdrawn content blocks. */
+function resendMessageOf(withdrawn: Withdraw): UserMessage {
+  const content: ContentBlock[] = []
+  if (withdrawn.text !== '') content.push({ type: 'text', text: withdrawn.text })
+  // The withdrawn blocks are already durable references; delivering them reuses
+  // the same attachment ids, so no image is uploaded again.
+  content.push(...withdrawn.attachments)
+  return createUserMessage({ content, source: { kind: 'user' } })
+}
+
 /** The mount's rewind engine: per-session commit exclusion plus the two operations. */
 export class RewindEngine {
   /** Sessions with a commit currently executing. */
@@ -236,6 +246,21 @@ export class RewindEngine {
   /** Whether a commit owns this session right now (the checkpoint pipeline skips then). */
   isCommitting(sessionId: string): boolean {
     return this.inflight.has(sessionId)
+  }
+
+  /**
+   * Deliver the withdrawn message as a new turn, straight from the durable content
+   * blocks. The session is idle here (commit waited for quiescence), so the
+   * follow-up opens its own turn immediately.
+   *
+   * Best-effort: a delivery fault must not undo a rewind that already committed.
+   */
+  private deliverWithdrawn(agent: Agent, withdrawn: Withdraw): void {
+    try {
+      agent.followup(resendMessageOf(withdrawn))
+    } catch (error) {
+      this.deps.log?.('resend: delivering the withdrawn message failed')
+    }
   }
 
   /**
@@ -275,6 +300,8 @@ export class RewindEngine {
     readonly seq: number
     readonly headSeq: number
     readonly mode: RewindMode
+    /** Deliver the withdrawn content as a new turn right after the commit. */
+    readonly resend?: boolean
     readonly signal?: AbortSignal
   }): Promise<EngineResult<CommitValue>> {
     const { agent, mode } = input
@@ -329,6 +356,12 @@ export class RewindEngine {
         const value: CommitValue = {
           conversation: { rewound: true as const },
           ...(mode === 'conversation' ? {} : { files: await this.commitFiles(session, plan.targetSeq) }),
+        }
+        // Direct resend: the withdrawn message is already durable, so deliver its
+        // own content blocks back as a new turn. This skips the composer, which
+        // would have to re-upload every image and race the submit against it.
+        if (input.resend === true && mode === 'conversation') {
+          this.deliverWithdrawn(agent, withdrawOf(session, plan.targetSeq))
         }
         return { ok: true, value }
       } finally {

@@ -69,6 +69,8 @@ export const en = {
   'edit.option.edit.hint': 'Rewind to this message; text and images return to the composer; files untouched',
   'edit.option.rewind': 'Rewind & restore files',
   'edit.option.rewind.hint': 'The same, plus restoring workspace files (shows the impact list first)',
+  'button.retry.hint': 'Rewinds to this message and resends it as-is.',
+  'button.edit.hint': 'Rewind here, then edit or restore files first.',
 } satisfies Record<string, string>
 
 /** The rewind namespace key union. */
@@ -150,6 +152,8 @@ export const zh: Record<RewindKey, string> = {
   'edit.option.edit.hint': '回退到这条消息；原文和图片回到输入框；文件不动',
   'edit.option.rewind': '回退并还原文件',
   'edit.option.rewind.hint': '同上，还会还原工作区文件（先展示影响清单）',
+  'button.retry.hint': '回退到此消息并原样重发。',
+  'button.edit.hint': '回退到此处，可选编辑重发或还原文件。',
 }
 
 /** Japanese dictionary, checked complete against the en key set. */
@@ -221,6 +225,8 @@ export const ja: Record<RewindKey, string> = {
   'edit.option.edit.hint': 'このメッセージまで巻き戻し、本文と画像を入力欄へ。ファイルは変更しません',
   'edit.option.rewind': '巻き戻してファイル復元',
   'edit.option.rewind.hint': '同様に、さらにワークスペースのファイルを復元します（影響リストを表示）',
+  'button.retry.hint': 'このメッセージまで巻き戻してそのまま再送します。',
+  'button.edit.hint': 'ここまで巻き戻し、編集して再送するかファイルを復元します。',
 }
 
 /** Spanish dictionary, checked complete against the en key set. */
@@ -292,6 +298,8 @@ export const es: Record<RewindKey, string> = {
   'edit.option.edit.hint': 'Rebobina a este mensaje; texto e imágenes vuelven al compositor; archivos intactos',
   'edit.option.rewind': 'Rebobinar y restaurar archivos',
   'edit.option.rewind.hint': 'Igual, además restaura los archivos (muestra la lista de impacto)',
+  'button.retry.hint': 'Rebobina hasta este mensaje y lo reenvía tal cual.',
+  'button.edit.hint': 'Rebobina aquí; edita y reenvía o restaura archivos.',
 }
 
 /** French dictionary, checked complete against the en key set. */
@@ -363,6 +371,8 @@ export const fr: Record<RewindKey, string> = {
   'edit.option.edit.hint': 'Rembobine à ce message ; texte et images reviennent dans le champ ; fichiers intacts',
   'edit.option.rewind': 'Rembobiner et restaurer les fichiers',
   'edit.option.rewind.hint': 'Idem, restaure aussi les fichiers (liste dimpact affichée)',
+  'button.retry.hint': 'Rembobine à ce message et le renvoie tel quel.',
+  'button.edit.hint': 'Rembobine ici ; modifier puis renvoyer, ou restaurer les fichiers.',
 }
 
 /** German dictionary, checked complete against the en key set. */
@@ -434,6 +444,8 @@ export const de: Record<RewindKey, string> = {
   'edit.option.edit.hint': 'Zu dieser Nachricht zurück; Text und Bilder zurück im Eingabefeld; Dateien unverändert',
   'edit.option.rewind': 'Zurücksetzen und Dateien wiederherstellen',
   'edit.option.rewind.hint': 'Wie oben, stellt zusätzlich Dateien wieder her (zeigt Einflussliste)',
+  'button.retry.hint': 'Setzt auf diese Nachricht zurück und sendet sie unverändert erneut.',
+  'button.edit.hint': 'Hier zurücksetzen: bearbeiten und erneut senden oder Dateien wiederherstellen.',
 }
 
 /** Russian dictionary, checked complete against the en key set. */
@@ -505,6 +517,8 @@ export const ru: Record<RewindKey, string> = {
   'edit.option.edit.hint': 'Откат к этому сообщению; текст и изображения вернутся в поле ввода; файлы без изменений',
   'edit.option.rewind': 'Откат и восстановление файлов',
   'edit.option.rewind.hint': 'То же + восстановление файлов (сначала список изменений)',
+  'button.retry.hint': 'Откатывается к этому сообщению и отправляет его как есть.',
+  'button.edit.hint': 'Откат сюда: изменить и отправить или восстановить файлы.',
 }
 
 /** Brazilian Portuguese dictionary, checked complete against the en key set. */
@@ -576,6 +590,8 @@ export const pt: Record<RewindKey, string> = {
   'edit.option.edit.hint': 'Rebobina até esta mensagem; texto e imagens voltam ao campo; arquivos intactos',
   'edit.option.rewind': 'Rebobinar e restaurar arquivos',
   'edit.option.rewind.hint': 'O mesmo, além de restaurar arquivos (mostra a lista de impacto)',
+  'button.retry.hint': 'Rebobina até esta mensagem e reenvia como está.',
+  'button.edit.hint': 'Rebobina aqui; edite e reenvie ou restaure arquivos.',
 }
 
 /**

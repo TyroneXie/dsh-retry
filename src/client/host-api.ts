@@ -266,10 +266,11 @@ export async function commitOverApi(
   seq: number,
   headSeq: number,
   mode: 'conversation' | 'files' | 'both',
+  resend = false,
 ): Promise<CommitOutcome> {
   try {
     const request = init(AbortSignal.timeout(TIMEOUT_MS))
-    request.body = JSON.stringify({ sessionId, seq, headSeq, mode })
+    request.body = JSON.stringify({ sessionId, seq, headSeq, mode, ...(resend ? { resend: true } : {}) })
     const response = await fetch('./api/dsh-rewind/v1/commit', request)
     const result = await settle(response, 'commit')
     if (!result.ok) {

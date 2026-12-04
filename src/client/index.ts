@@ -28,6 +28,7 @@ import { closePopover, openPopover } from './popover.ts'
 import { installChatViewVisibility } from './visibility.ts'
 import { installRowAction, type RowAction, type SlotLedger } from './mount.tsx'
 import { quickActionRenderer } from './quick-actions.tsx'
+import { closeHint } from './hint-tip.ts'
 import { createPendingBridge } from './pending-mount.tsx'
 import { isRewindInertSession, runRewindAndFill, writeComposer } from './rewind-flow.ts'
 import { closeEditConfirm, openEditConfirm } from './edit-confirm.ts'
@@ -393,15 +394,11 @@ export function apply(ctx: ClientContext): void {
       const face = sessionOf(row.sessionId)
       if (face === undefined) return
       closeEditConfirm()
+      // Direct resend: the host delivers the withdrawn message itself, so the
+      // composer is never filled and never submitted — no page jump, and no race
+      // between the image upload and the send.
       void runRewindAndFill(face, row.seq, 'conversation', isMainViewSession, setComposerText, restoreImages, code => t(contractErrorKey(code)), {
-        afterFill: filled => {
-          if (!filled) return
-          try {
-            composerFacade(row.sessionId)?.submit()
-          } catch (error) {
-            rewindLog.warn('refill', 'auto-submit after retry threw', error)
-          }
-        },
+        resend: true,
       })
     }
     /**
@@ -527,6 +524,7 @@ export function apply(ctx: ClientContext): void {
       // routed away from the composer) outlive the unload, and a later remount
       // would overwrite the singleton reference and leak both for good.
       closePopover()
+      closeHint()
       // The loader no longer reaps style[data-plugin]; remove it with the fiber.
       style.remove()
     }

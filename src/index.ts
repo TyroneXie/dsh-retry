@@ -418,7 +418,11 @@ function createContractHandlers(deps: ContractRouteDeps): {
     if (mode !== 'conversation' && mode !== 'files' && mode !== 'both') {
       return contractFailure('bad-request', 'mode must be conversation, files or both')
     }
-    const result = await deps.engine.commit({ agent, seq, headSeq, mode })
+    // `resend` delivers the withdrawn message as the next turn, so a retry never
+    // round-trips through the composer (where images upload asynchronously and
+    // raced the submit).
+    const resend = parsed.payload['resend'] === true
+    const result = await deps.engine.commit({ agent, seq, headSeq, mode, resend })
     if (!result.ok) {
       if (result.code === 'internal') deps.logError(`[dsh-rewind] commit failed: ${result.message}`)
       return contractFailure(result.code, result.message)

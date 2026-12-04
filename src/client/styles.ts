@@ -360,4 +360,26 @@ export const STYLE = `
   gap: 2px;
   text-align: left;
 }
+
+/* ---- Two-line hover hint (Claude Code–style message-action tooltip) ---- */
+.dsh-rewind-hint {
+  position: fixed;
+  z-index: 1200;
+  max-width: min(320px, calc(100vw - 24px));
+  padding: 8px 10px;
+  border-radius: var(--dsw-radius-sm, 8px);
+  background: var(--dsw-alias-bg-inverse, rgba(28, 28, 30, 0.95));
+  color: var(--dsw-alias-label-inverse, #fff);
+  box-shadow: var(--dsw-elevation-prominent);
+  pointer-events: none;
+  font-size: 12px;
+  line-height: 1.5;
+}
+.dsh-rewind-hint-title {
+  font-weight: 600;
+}
+.dsh-rewind-hint-detail {
+  margin-top: 2px;
+  opacity: 0.75;
+}
 `
