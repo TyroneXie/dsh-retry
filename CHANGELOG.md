@@ -6,6 +6,22 @@ All notable, user-visible changes, newest first. The entry format, the categorie
 <!-- Release notes for v0.15.0 and earlier live in the GitHub Releases. -->
 
 
+## [1.1.0] - 2026-12-04
+
+> 适配 DSH `>=0.2.2-rc.1 <0.3.0-0`
+
+### 新增功能
+
+- **重试改为宿主侧直接重发。** 回退完成后由宿主把原消息直接投递为新的一轮，不再回填输入框再模拟发送：页面不再跳动，图片也不再重新上传。
+- **两个行内操作新增两行悬浮提示。** 悬停显示动作名与一行说明（重试＝回退并原样重发；编辑＝回退后可选编辑重发或还原文件）。
+
+### 问题修复
+
+- **带图片的消息重试不再报「文件尚未上传完成」。** 直接重发复用消息自身的图片引用，绕开了上传与发送之间的竞态。
+- **重试不再把图片残留在输入框。** 直接重发的分支现在早于回填逻辑返回，输入框保持原样。
+
+**Full Changelog**: https://github.com/TyroneXie/dsh-retry/compare/v1.0.1...v1.1.0
+
 ## [1.0.1] - 2026-12-02
 
 > 适配 DSH `>=0.2.2-rc.1 <0.3.0-0`

@@ -1,6 +1,6 @@
 {
   "name": "dsh-retry",
-  "version": "1.0.1",
+  "version": "1.1.0",
   "description": "Retry or edit any earlier message in place: rewinds the conversation and resends, with workspace file restore",
   "icon": "./assets/icon.svg",
   "keywords": [
