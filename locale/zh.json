@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "消息重试",
-    "description": "每条用户消息一键「从此重试」或「编辑并重发」，图片一并还原；/rewind 可选还原工作区文件。",
+    "description": "卡住自动重试、一键重试、回退会话与文件——三条能力开箱即用。",
     "detail": "docs/DETAIL.zh.md"
   }
 }

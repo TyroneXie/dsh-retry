@@ -32,6 +32,7 @@ import type { WorkingDirectoryService } from '@deepseek-ai/dsh-working-directory
 import type {} from '@deepseek-ai/dsh-settings'
 import z from '@deepseek-ai/schemastery'
 import { listRewindCandidates } from './rewind.ts'
+import { DEFAULT_AUTO_RETRY, startWatchdog } from './watchdog.ts'
 import {
   CONTRACT_VERSION,
   ensureStoreSession,
@@ -88,13 +89,21 @@ export interface FileCheckpointingSettings {
   readonly fileCheckpointingEnabled: Volatile<boolean>
 }
 
+/** The stalled-turn watchdog policy. */
+export interface AutoRetrySettings {
+  /** Optional so existing callers (and tests) need not spell out the defaults. */
+  readonly autoRetryEnabled?: Volatile<boolean>
+  readonly autoRetryTimeoutSeconds?: Volatile<number>
+  readonly autoRetryMaxAttempts?: Volatile<number>
+}
+
 /**
  * The plugin's full configuration: store options plus the three user-editable
  * policy fields. `.volatile()` resolves them into live references for the
  * Plugins page; the names say what they gate, because a bare `enabled` would
  * read like the entry's own `disabled:` flag.
  */
-export interface Config extends RewindConfig, CleanupSettings, FileCheckpointingSettings {
+export interface Config extends RewindConfig, CleanupSettings, FileCheckpointingSettings, AutoRetrySettings {
   /** `auto` respects `data-dsh-rewind-claim`; `self` always keeps the native UI. */
   readonly uiOwner?: Volatile<UiOwner>
 }
@@ -108,6 +117,9 @@ export const Config = z.object({
   fileCheckpointingEnabled: z.boolean().default(DEFAULT_FILE_CHECKPOINTING_ENABLED).volatile(),
   autoCleanupEnabled: z.boolean().default(DEFAULT_CLEANUP_CONFIG.enabled).volatile(),
   autoCleanupMaxAgeDays: z.number().step(1).min(1).default(DEFAULT_CLEANUP_CONFIG.maxAgeDays).volatile(),
+  autoRetryEnabled: z.boolean().default(DEFAULT_AUTO_RETRY.enabled).volatile(),
+  autoRetryTimeoutSeconds: z.number().step(1).min(5).default(DEFAULT_AUTO_RETRY.timeoutSeconds).volatile(),
+  autoRetryMaxAttempts: z.number().step(1).min(1).default(DEFAULT_AUTO_RETRY.maxAttempts).volatile(),
 })
 
 /** Whether new checkpoints may be recorded. Absent config keeps the default (on). */
@@ -692,11 +704,29 @@ export function apply(ctx: Context, config?: Config): void {
   // outermost listener, so the decision is final. The boundary only needs the
   // store, so it is registered globally: a missing or remounted fs service
   // cannot silently stop checkpoint creation.
+  // The stalled-turn watchdog. Armed on every admitted step with the seq the
+  // step started at; a retry rewinds to the message that opened the turn and
+  // delivers it again, exactly like the row action.
+  const watchdog = startWatchdog({
+    enabled: () => config?.autoRetryEnabled?.get() === true,
+    timeoutSeconds: () => config?.autoRetryTimeoutSeconds?.get() ?? DEFAULT_AUTO_RETRY.timeoutSeconds,
+    maxAttempts: () => config?.autoRetryMaxAttempts?.get() ?? DEFAULT_AUTO_RETRY.maxAttempts,
+    retry: async (agent, seq) => {
+      const head = agent.session.seq - 1
+      const result = await engine.commit({ agent, seq, headSeq: head, mode: 'conversation', resend: true })
+      if (!result.ok) ctx.logger.warn(`[dsh-retry] watchdog retry refused: ${result.code} ${result.message}`)
+    },
+    log: message => ctx.logger.info(`[dsh-retry] ${message}`),
+  })
+  lifecycle.signal.addEventListener('abort', () => { watchdog.dispose() }, { once: true })
+
   ctx.on('agent/pre-step', async ({ agent }, next) => {
     const decision = await next()
     if (decision.kind !== 'enter' || lifecycle.signal.aborted) return decision
     const session = agent.session
     if (isSubagentSession(session)) return decision
+    // Arm after the decision so the watched seq is the one the turn opened at.
+    watchdog.arm(agent, session.seq - 1)
     // Subagents returned above; only a real session may claim the sweep's
     // active-session exemption.
     void maybeRunAutoCleanup(ctx, store, session.id, config, lifecycle.signal, cleanupGate)

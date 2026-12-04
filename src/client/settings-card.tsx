@@ -37,11 +37,18 @@ export const SETTINGS_ENTRY_ID = 'dsh-retry'
 /** The default max age; an empty numeric draft means "use this". */
 export const DEFAULT_MAX_AGE_DAYS = 30
 
+/** Placeholder values the auto-retry fields show when unset. */
+const DEFAULT_AUTO_RETRY_TIMEOUT = 60
+const DEFAULT_AUTO_RETRY_ATTEMPTS = 2
+
 /** The editable knobs, exactly as the entry's configuration document names them. */
 export interface SettingsPolicy {
   readonly fileCheckpointingEnabled: boolean
   readonly autoCleanupEnabled: boolean
   readonly autoCleanupMaxAgeDays: number
+  readonly autoRetryEnabled?: boolean
+  readonly autoRetryTimeoutSeconds?: number
+  readonly autoRetryMaxAttempts?: number
 }
 
 /** The staged-write shape the model's field spec returns. */
@@ -52,6 +59,19 @@ interface FieldSpec {
   readonly field: string
   readonly format: (value: unknown) => string
   readonly parse: (text: string) => FieldWrite | undefined
+}
+
+/**
+ * The `autoCleanupEnabled` field: a two-state control, so every edit is a set
+ * and never a clear (the schema default already means "off").
+ * @returns the field's conversion spec.
+ */
+function autoRetryEnabledField(): FieldSpec {
+  return {
+    field: 'autoRetryEnabled',
+    format: value => String(value === true),
+    parse: text => ({ kind: 'set', value: text === 'true' }),
+  }
 }
 
 /**
@@ -88,6 +108,9 @@ export interface SettingsCardSnapshot extends SettingsFormShell {
   readonly checkpointingEnabled: SettingsFieldState
   readonly enabled: SettingsFieldState
   readonly maxAgeDays: SettingsFieldState
+  readonly autoRetryEnabled: SettingsFieldState
+  readonly autoRetryTimeout: SettingsFieldState
+  readonly autoRetryAttempts: SettingsFieldState
 }
 
 /**
@@ -176,6 +199,9 @@ export function settingsForm(scope: SettingsFormScope<SettingsPolicy>) {
     fileCheckpointingEnabledField(),
     autoCleanupEnabledField(),
     settingsNumberField('autoCleanupMaxAgeDays'),
+    autoRetryEnabledField(),
+    settingsNumberField('autoRetryTimeoutSeconds'),
+    settingsNumberField('autoRetryMaxAttempts'),
   ])
   return {
     form,
@@ -184,6 +210,9 @@ export function settingsForm(scope: SettingsFormScope<SettingsPolicy>) {
       checkpointingEnabled: form.field('fileCheckpointingEnabled'),
       enabled: form.field('autoCleanupEnabled'),
       maxAgeDays: form.field('autoCleanupMaxAgeDays'),
+      autoRetryEnabled: form.field('autoRetryEnabled'),
+      autoRetryTimeout: form.field('autoRetryTimeoutSeconds'),
+      autoRetryAttempts: form.field('autoRetryMaxAttempts'),
     })),
   }
 }
@@ -203,6 +232,7 @@ export function SettingsCard(props: SettingsCardProps) {
   const disabled = !state.writable || state.saving
   const checkpointing = state.checkpointingEnabled.text === 'true'
   const cleanupEnabled = state.enabled.text === 'true'
+  const autoRetry = state.autoRetryEnabled.text === 'true'
   return (
     <SettingsForm
       labels={formLabels(t)}
@@ -210,6 +240,51 @@ export function SettingsCard(props: SettingsCardProps) {
       onSave={props.save}
       onDiscard={props.discard}
     >
+      <div className="dsh-rewind-settings-section">
+        <div className="dsh-rewind-settings-toggle-row">
+          <span className="dsh-rewind-settings-toggle-label">{t('retry.auto')}</span>
+          <Switch
+            checked={autoRetry}
+            label={t('retry.auto')}
+            disabled={disabled}
+            onChange={(next) => { props.edit('autoRetryEnabled', String(next)) }}
+          />
+        </div>
+        <p className="dsh-rewind-settings-hint">{t(autoRetry ? 'retry.auto.on' : 'retry.auto.off')}</p>
+      </div>
+      {autoRetry ? (
+        <>
+          <SettingsValueField
+            id="dsh-retry-timeout"
+            label={t('retry.timeout')}
+            hint={t('retry.timeout.hint')}
+            overriddenLabel={t('cleanup.overridden')}
+            resetLabel={t('cleanup.reset')}
+            invalidLabel={t('cleanup.invalid')}
+            placeholder={String(DEFAULT_AUTO_RETRY_TIMEOUT)}
+            numeric
+            disabled={disabled}
+            {...state.autoRetryTimeout}
+            onEdit={(text) => { props.edit('autoRetryTimeoutSeconds', text) }}
+            onReset={() => { props.resetField('autoRetryTimeoutSeconds') }}
+          />
+          <SettingsValueField
+            id="dsh-retry-attempts"
+            label={t('retry.attempts')}
+            hint={t('retry.attempts.hint')}
+            overriddenLabel={t('cleanup.overridden')}
+            resetLabel={t('cleanup.reset')}
+            invalidLabel={t('cleanup.invalid')}
+            placeholder={String(DEFAULT_AUTO_RETRY_ATTEMPTS)}
+            numeric
+            disabled={disabled}
+            {...state.autoRetryAttempts}
+            onEdit={(text) => { props.edit('autoRetryMaxAttempts', text) }}
+            onReset={() => { props.resetField('autoRetryMaxAttempts') }}
+          />
+        </>
+      ) : null}
+      <div className="dsh-rewind-settings-divider" />
       <div className="dsh-rewind-settings-section">
         <div className="dsh-rewind-settings-toggle-row">
           <span className="dsh-rewind-settings-toggle-label">{t('backup.title')}</span>

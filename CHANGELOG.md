@@ -6,6 +6,17 @@ All notable, user-visible changes, newest first. The entry format, the categorie
 <!-- Release notes for v0.15.0 and earlier live in the GitHub Releases. -->
 
 
+## [1.2.0] - 2026-12-04
+
+> 适配 DSH `>=0.2.2-rc.1 <0.3.0-0`
+
+### 新增功能
+
+- **卡住自动重试。** 插件设置新增三项：开关（默认关闭）、超时判定（默认 60 秒）、最多重试次数（默认 2 次）。判定依据是会话事件序号：一整段时间内没有任何新事件、且回合仍在运行，才算卡住——模型只是思考得慢不会误触发。
+- **插件说明重写为三条能力**，截图移到功能列表之后，进市场一眼能看清做什么。
+
+**Full Changelog**: https://github.com/TyroneXie/dsh-retry/compare/v1.1.0...v1.2.0
+
 ## [1.1.0] - 2026-12-04
 
 > 适配 DSH `>=0.2.2-rc.1 <0.3.0-0`

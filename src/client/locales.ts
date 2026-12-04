@@ -71,6 +71,13 @@ export const en = {
   'edit.option.rewind.hint': 'The same, plus restoring workspace files (shows the impact list first)',
   'button.retry.hint': 'Rewinds to this message and resends it as-is.',
   'button.edit.hint': 'Rewind here, then edit or restore files first.',
+  'retry.auto': 'Auto-retry a stalled turn',
+  'retry.auto.on': 'When a turn produces nothing for the timeout below, it is rewound and resent.',
+  'retry.auto.off': 'Off. A turn that never answers is left alone.',
+  'retry.timeout': 'Timeout (seconds)',
+  'retry.timeout.hint': 'Silence before a retry: no new output for this long counts as stalled.',
+  'retry.attempts': 'Max retries',
+  'retry.attempts.hint': 'How many times one stalled turn may be retried.',
 } satisfies Record<string, string>
 
 /** The rewind namespace key union. */
@@ -154,6 +161,13 @@ export const zh: Record<RewindKey, string> = {
   'edit.option.rewind.hint': '同上，还会还原工作区文件（先展示影响清单）',
   'button.retry.hint': '回退到此消息并原样重发。',
   'button.edit.hint': '回退到此处，可选编辑重发或还原文件。',
+  'retry.auto': '卡住时自动重试',
+  'retry.auto.on': '一轮对话超过下方时长没有任何输出时，自动回退并重发。',
+  'retry.auto.off': '已关闭。长时间无响应的回合不会被处理。',
+  'retry.timeout': '超时判定（秒）',
+  'retry.timeout.hint': '多久没有任何新输出就算卡住，默认 60 秒。',
+  'retry.attempts': '最多重试次数',
+  'retry.attempts.hint': '同一轮卡住最多重试几次，避免无限循环。',
 }
 
 /** Japanese dictionary, checked complete against the en key set. */
@@ -227,6 +241,13 @@ export const ja: Record<RewindKey, string> = {
   'edit.option.rewind.hint': '同様に、さらにワークスペースのファイルを復元します（影響リストを表示）',
   'button.retry.hint': 'このメッセージまで巻き戻してそのまま再送します。',
   'button.edit.hint': 'ここまで巻き戻し、編集して再送するかファイルを復元します。',
+  'retry.auto': '停止したターンを自動再試行',
+  'retry.auto.on': 'ターンが下の時間だけ何も出力しない場合、巻き戻して再送します。',
+  'retry.auto.off': 'オフ。応答しないターンはそのままにします。',
+  'retry.timeout': 'タイムアウト（秒）',
+  'retry.timeout.hint': 'この時間だけ新しい出力がなければ停止とみなします。',
+  'retry.attempts': '最大再試行回数',
+  'retry.attempts.hint': '同じターンを再試行する上限回数です。',
 }
 
 /** Spanish dictionary, checked complete against the en key set. */
@@ -300,6 +321,13 @@ export const es: Record<RewindKey, string> = {
   'edit.option.rewind.hint': 'Igual, además restaura los archivos (muestra la lista de impacto)',
   'button.retry.hint': 'Rebobina hasta este mensaje y lo reenvía tal cual.',
   'button.edit.hint': 'Rebobina aquí; edita y reenvía o restaura archivos.',
+  'retry.auto': 'Reintentar turnos bloqueados',
+  'retry.auto.on': 'Si un turno no produce nada durante el tiempo indicado, se rebobina y se reenvía.',
+  'retry.auto.off': 'Desactivado. Un turno sin respuesta se deja tal cual.',
+  'retry.timeout': 'Tiempo de espera (segundos)',
+  'retry.timeout.hint': 'Silencio antes de reintentar.',
+  'retry.attempts': 'Reintentos máximos',
+  'retry.attempts.hint': 'Cuántas veces puede reintentarse un turno bloqueado.',
 }
 
 /** French dictionary, checked complete against the en key set. */
@@ -373,6 +401,13 @@ export const fr: Record<RewindKey, string> = {
   'edit.option.rewind.hint': 'Idem, restaure aussi les fichiers (liste dimpact affichée)',
   'button.retry.hint': 'Rembobine à ce message et le renvoie tel quel.',
   'button.edit.hint': 'Rembobine ici ; modifier puis renvoyer, ou restaurer les fichiers.',
+  'retry.auto': 'Réessayer un tour bloqué',
+  'retry.auto.on': "Si un tour ne produit rien pendant la durée ci-dessous, il est rembobiné et renvoyé.",
+  'retry.auto.off': 'Désactivé. Un tour sans réponse est laissé tel quel.',
+  'retry.timeout': "Délai d'expiration (secondes)",
+  'retry.timeout.hint': 'Silence avant nouvelle tentative.',
+  'retry.attempts': 'Tentatives max',
+  'retry.attempts.hint': 'Nombre de tentatives pour un même tour bloqué.',
 }
 
 /** German dictionary, checked complete against the en key set. */
@@ -446,6 +481,13 @@ export const de: Record<RewindKey, string> = {
   'edit.option.rewind.hint': 'Wie oben, stellt zusätzlich Dateien wieder her (zeigt Einflussliste)',
   'button.retry.hint': 'Setzt auf diese Nachricht zurück und sendet sie unverändert erneut.',
   'button.edit.hint': 'Hier zurücksetzen: bearbeiten und erneut senden oder Dateien wiederherstellen.',
+  'retry.auto': 'Hängenden Turn automatisch wiederholen',
+  'retry.auto.on': 'Liefert ein Turn die angegebene Zeit nichts, wird er zurückgesetzt und erneut gesendet.',
+  'retry.auto.off': 'Aus. Ein Turn ohne Antwort bleibt unberührt.',
+  'retry.timeout': 'Zeitlimit (Sekunden)',
+  'retry.timeout.hint': 'Stille vor einem erneuten Versuch.',
+  'retry.attempts': 'Max. Wiederholungen',
+  'retry.attempts.hint': 'Wie oft ein hängender Turn wiederholt werden darf.',
 }
 
 /** Russian dictionary, checked complete against the en key set. */
@@ -519,6 +561,13 @@ export const ru: Record<RewindKey, string> = {
   'edit.option.rewind.hint': 'То же + восстановление файлов (сначала список изменений)',
   'button.retry.hint': 'Откатывается к этому сообщению и отправляет его как есть.',
   'button.edit.hint': 'Откат сюда: изменить и отправить или восстановить файлы.',
+  'retry.auto': 'Автоповтор зависшего хода',
+  'retry.auto.on': 'Если ход не выдаёт ничего дольше указанного времени, он откатывается и отправляется заново.',
+  'retry.auto.off': 'Выключено. Ход без ответа остаётся как есть.',
+  'retry.timeout': 'Таймаут (секунды)',
+  'retry.timeout.hint': 'Сколько тишины считать зависанием.',
+  'retry.attempts': 'Максимум повторов',
+  'retry.attempts.hint': 'Сколько раз можно повторить зависший ход.',
 }
 
 /** Brazilian Portuguese dictionary, checked complete against the en key set. */
@@ -592,6 +641,13 @@ export const pt: Record<RewindKey, string> = {
   'edit.option.rewind.hint': 'O mesmo, além de restaurar arquivos (mostra a lista de impacto)',
   'button.retry.hint': 'Rebobina até esta mensagem e reenvia como está.',
   'button.edit.hint': 'Rebobina aqui; edite e reenvie ou restaure arquivos.',
+  'retry.auto': 'Repetir turnos travados',
+  'retry.auto.on': 'Se um turno não produz nada pelo tempo abaixo, ele é rebobinado e reenviado.',
+  'retry.auto.off': 'Desativado. Um turno sem resposta fica como está.',
+  'retry.timeout': 'Tempo limite (segundos)',
+  'retry.timeout.hint': 'Silêncio antes de repetir.',
+  'retry.attempts': 'Repetições máximas',
+  'retry.attempts.hint': 'Quantas vezes um turno travado pode ser repetido.',
 }
 
 /**

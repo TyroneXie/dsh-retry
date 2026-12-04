@@ -8,33 +8,11 @@ English | [中文](README.zh.md)
 [![npm downloads](https://img.shields.io/npm/dt/dsh-retry.svg)](https://www.npmjs.com/package/dsh-retry)
 [![tests](https://github.com/TyroneXie/dsh-retry/actions/workflows/ci.yml/badge.svg)](https://github.com/TyroneXie/dsh-retry/actions/workflows/ci.yml)
 
-## Features
+## Three capabilities
 
-Every user message row carries two quick actions:
-
-- **⟳ Retry from here** — one click rewinds to that message and **resends it as-is**: everything after the target is withdrawn (model context and UI), the original text and **images** return to the composer, and the message is sent again. No dialogs.
-- **✏ Edit and resend** — rewinds to that message, puts the original text and images back into the composer, and focuses it; edit and send yourself.
-
-**Advanced**: the `/rewind` (alias `/undo`) command keeps the full rewind flow — optionally **restoring workspace files** changed by DSH's file-editing tools (Claude Code checkpoint semantics).
-
-### At a glance
-
-| Capability | Description |
-| --- | --- |
-| One-click retry | Rewind + image restore + auto-resend in a single click |
-| Edit in place | Rewind + composer refill; you edit and send |
-| Images survive | Withdrawn images are fully restored to the composer |
-| In-place rewind | Same window, no forks, no leftover copies |
-| File restore | `/rewind` can also restore workspace file changes |
-| Safety model | Session log is append-only, auditable, never rewritten |
-
-## Preview
-
-The actions row of every user message: copy · **⟳ retry from here** · **✏ edit and resend**
-
-![The two quick actions on a message row](assets/screenshots/quick-actions.png)
-
-<p align="center"><img src="assets/screenshots/quick-actions-closeup.png" width="260" alt="⟳ and ✏ button close-up"></p>
+1. **Auto-retry a stalled turn** — with it enabled in the plugin settings, a turn that produces no new output for the configured window (60s by default) is rewound and resent. The retry count is configurable (2 by default).
+2. **One-click retry** — a ⟳ button on every user message rewinds and resends it as-is, text and images included, without touching the composer.
+3. **Rewind conversation or files** — ✏ offers "edit and resend" (rewind and refill the composer) or "rewind and restore files" (lists affected files, then restores the workspace).
 
 ## Install
 

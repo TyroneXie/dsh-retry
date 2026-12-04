@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "Message retry",
-    "description": "One-click retry or edit-and-resend for any earlier user message, images restored; /rewind can also restore workspace files.",
+    "description": "Auto-retry stalled turns, one-click retry, and rewind conversation or files.",
     "detail": "docs/DETAIL.md"
   }
 }
